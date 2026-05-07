@@ -1,4 +1,4 @@
-﻿
+
 @{
     IgnoreSection("HideNavbar");
 }
@@ -9,10 +9,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Clinical_Management_System</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Clinical_Management_System.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -21,78 +24,69 @@
     {
 
         <header>
-            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark  border-bottom box-shadow mb-3" style=" background: linear-gradient(to right, #f2f5fc,
-#1f4f5b);">
-
-                <div class="container-fluid">
-                    <a href="/">
-                        <img src="/assets/download-removebg-preview.png" style="height:100px;width:200px" alt="Company Logo" id="ilupal">
+            <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+                <div class="container">
+                    <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                        <img src="/assets/download-removebg-preview.png" style="height:50px;width:auto" alt="Company Logo" class="me-2">
+                        <span class="fw-bold text-gradient d-none d-sm-inline">ClinicFlow</span>
                     </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                            aria-expanded="false" aria-label="Toggle navigation">
+                    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
                         <span class="navbar-toggler-icon"></span>
                     </button>
-                    <div class="navbar-collapse collapse  d-sm-inline-flex justify-content-between">
-                        <ul class="navbar-nav flex-grow-1">
+                    <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                             <li class="nav-item">
-                                <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Home" asp-action="Index">Home</a>
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Home" asp-action="ContactUs">ContactUs</a>
+                                <a class="nav-link" asp-controller="Home" asp-action="ContactUs">Contact</a>
                             </li>
                             @if (User.IsInRole(Sd.Role_Admin))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="UserManagement" asp-action="Index">Users</a>
+                                    <a class="nav-link" asp-controller="UserManagement" asp-action="Index">Users</a>
                                 </li>
                             }
                             @if (User.IsInRole(Sd.Role_Doctor))
                             {
-                                <li>
-                                    <a class="nav-link" style=" color: #4f647b; font-size:15px; font-weight:bold" asp-controller="Appointments" asp-action="Index">Appointment</a>
-
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Appointments" asp-action="Index">Appointments</a>
                                 </li>
                                 <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle " style=" color: #4f647b; font-size:15px;font-weight:bold" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Clinics And Schedules
+                                    <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">
+                                        Clinical Management
                                     </a>
-                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                                        <li><a class="dropdown-item" asp-controller="Schedule" asp-action="Index">My Schedule</a></li>
-                                        <li><hr class="dropdown-divider bg-white"></li>
-                                        <li><a class="dropdown-item" asp-controller="Clinics" asp-action="Index">My Clinics</a></li>
-                                        <li><hr class="dropdown-divider bg-white"></li>
+                                    <ul class="dropdown-menu border-0 shadow-lg dropdown-menu-end">
+                                        <li><a class="dropdown-item py-2" asp-controller="Schedule" asp-action="Index">My Schedule</a></li>
+                                        <li><a class="dropdown-item py-2" asp-controller="Clinics" asp-action="Index">My Clinics</a></li>
                                     </ul>
                                 </li>
-                                <li>
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Documents" asp-action="Index">Patient documents</a>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Documents" asp-action="Index">Patients</a>
                                 </li>
-                                <li>
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Prescriptions" asp-action="create">Prescription</a>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Prescriptions" asp-action="create">Prescriptions</a>
                                 </li>
-                                
                             }
                             @if (User.IsInRole(Sd.Role_Patient))
                             {
-                                <li>
-                                    <a class="nav-link" style=" color: #4f647b; font-size:15px; font-weight:bold" asp-controller="Appointments" asp-action="Index">Appointment</a>
-
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Appointments" asp-action="Index">Appointments</a>
                                 </li>
-                                <li>
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Prescriptions" asp-action="Index">Prescription</a>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Prescriptions" asp-action="Index">Prescriptions</a>
                                 </li>
-                                <li>
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Medicines" asp-action="Index">Medicines</a>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Medicines" asp-action="Index">Medicines</a>
                                 </li>
-                                <li>
-                                    <a class="nav-link " style=" color: #4f647b; font-size:15px;font-weight:bold" asp-controller="Documents" asp-action="Index">Documents</a>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Documents" asp-action="Index">Documents</a>
                                 </li>
                             }
-                            <!--  <li>
-    <a class="nav-link " style=" color: #4f647b;" asp-controller="Appointments" asp-action="Create">Appointment</a>
-      </li>-->
-
                         </ul>
-                        <partial name="_LoginPartial" />
+                        <div class="ms-lg-3">
+                            <partial name="_LoginPartial" />
+                        </div>
                     </div>
                 </div>
             </nav>
@@ -104,33 +98,89 @@
         </main>
     </div>
 
-    <div id="iv3be5" class="gjs-grid-row">
-        <div id="ilriti" class="gjs-grid-column">
-            <div id="im0rle" class="gjs-grid-row">
-                <div id="iotp6j" class="gjs-grid-column">
-                    <a href="/" id="iih6cv"
-                       class="gjs-link-box"><img alt="Untitled(2).png" src="~/assets/download-removebg-preview.png" id="ioiqug" /></a>
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="/assets/download-removebg-preview.png" style="height:40px;width:auto" alt="Logo" class="me-2 filter-white">
+                        <span class="h4 fw-bold mb-0">ClinicFlow</span>
+                    </div>
+                    <p class="text-muted pe-lg-5">A comprehensive solution for modern clinical management, bridging the gap between doctors and patients with cutting-edge technology.</p>
+                    <div class="d-flex mt-4">
+                        <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-link"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-link"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+                    </div>
                 </div>
-                <div id="i1hx7l" class="gjs-grid-column">
-                    <a id="ij7g8t" title="" href="##" class="gjs-link">Pricing<br /></a><a id="ipjdtn" href="##" class="gjs-link">Terms &amp; Conditions<br /></a><a id="ikj01e" href="##"
-                                                                                                                                                                     class="gjs-link">Refund Policy<br /></a><a id="i2sl68" href="##" class="gjs-link">Contact Us<br /></a>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="fw-bold">Explore</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="mb-2"><a asp-controller="Home" asp-action="ContactUs">Contact Us</a></li>
+                        <li class="mb-2"><a href="#">Services</a></li>
+                        <li class="mb-2"><a href="#">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold">Contact Info</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-3 d-flex">
+                            <i class="bi bi-geo-alt text-primary me-3"></i>
+                            <span>123 Medical Plaza, Cairo, Egypt</span>
+                        </li>
+                        <li class="mb-3 d-flex">
+                            <i class="bi bi-envelope text-primary me-3"></i>
+                            <span>support@clinicflow.com</span>
+                        </li>
+                        <li class="mb-3 d-flex">
+                            <i class="bi bi-telephone text-primary me-3"></i>
+                            <span>+20 122 165 2084</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold">Newsletter</h5>
+                    <p class="text-muted small mb-4">Subscribe to get the latest medical news and system updates.</p>
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Your email">
+                        <button class="btn btn-primary px-3" type="button">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div id="it6g1v" class="gjs-text-blue">Copyright © YEAR Company name</div>
+            <hr class="border-secondary mt-5 mb-4 opacity-10">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-muted mb-0">&copy; @DateTime.Now.Year ClinicFlow. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <ul class="list-inline mb-0">
+                        <li class="list-inline-item me-4"><a href="#" class="small">Privacy Policy</a></li>
+                        <li class="list-inline-item"><a href="#" class="small">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
-    </div>
+    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
-    <style>
-        .custom-text-color {
-            color: #4f647b;
-        }
-    </style>
-
 </body>
 </html>
 

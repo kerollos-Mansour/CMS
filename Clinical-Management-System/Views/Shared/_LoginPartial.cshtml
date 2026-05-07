@@ -1,39 +1,57 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-center">
     @if (SignInManager.IsSignedIn(User))
     {
-        <li class="nav-item">
-            <a class="nav-link text-light" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">
-                Hello @User.Identity?.Name
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" role="button" data-bs-toggle="dropdown">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-1 me-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <span>@User.Identity?.Name</span>
             </a>
-        </li>
-        <li class="nav-item">
-            <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="form-inline" style="display:inline;">
-                @Html.AntiForgeryToken() <!-- Ensure anti-forgery token is included -->
-                <button type="submit" class="nav-link btn btn-link text-light">Logout</button>
-            </form>
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 mt-2">
+                <li>
+                    <a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/Manage/Index">
+                        <i class="bi bi-gear me-2 text-muted"></i> Account Settings
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider opacity-50"></li>
+                <li>
+                    <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="form-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item py-2 text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
         </li>
     }
     else
     {
-        <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Login" style="font-size: 16px; color: #fff; margin-right:20px;">Log in</a>
-        
-        <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle " role="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 16px; color: #fff; margin-top:5px;">
-                Register
+        <li class="nav-item">
+            <a class="nav-link px-3" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        </li>
+        <li class="nav-item dropdown ms-lg-2">
+            <a class="btn btn-primary rounded-pill px-4" role="button" data-bs-toggle="dropdown">
+                Join Us
             </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton" style=" border: 1px solid #ccc; border-radius: 20px;">
-                
-               
-                    <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/RegisterDoctor">Register as doctor</a></li>
-                
-                   <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/RegisterPatient">Register as patient</a></li>
-                
-
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 mt-2">
+                <li>
+                    <a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/RegisterDoctor">
+                        <i class="bi bi-heart-pulse me-2 text-primary"></i> Register as Doctor
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item py-2" asp-area="Identity" asp-page="/Account/RegisterPatient">
+                        <i class="bi bi-person-plus me-2 text-primary"></i> Register as Patient
+                    </a>
+                </li>
             </ul>
-            </li>
-        }
+        </li>
+    }
 </ul>
+

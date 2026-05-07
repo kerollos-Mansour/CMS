@@ -1,191 +1,113 @@
-﻿@page
+@page
 @model RegisterPatientModel
 
-@section HideNavbar { }
-<h1>@ViewData["Title"]</h1>
+@{
+    ViewData["Title"] = "Register Patient";
+}
 
-    <div >
-        <div class="row pt-3">
-            <div class="col-md-12">
-                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                <h3 class="text-center  pb-3 mb-4 text-gradient">Create a new account.</h3>
-                   
-                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                    <div class=" mb-3 ">
-                    <label class="text-muted" asp-for="Input.Email" style="margin-bottom:-10px; margin-left:270px;">Email</label>
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:260px; " />
-                        
-                        <span asp-validation-for="Input.Email" class="text-danger"></span>
-                    </div>
-                    <div class="row">
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.Password" style="margin-bottom:-10px; margin-left:65px;">Password</label>
-                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.Password" class="text-danger"></span>
-                        </div>
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted" asp-for="Input.ConfirmPassword" style="margin-bottom:-10px; margin-left:65px;">Confirm Password</label>
-                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.FirstName" style="margin-bottom:-10px; margin-left:65px;">FirstName</label>
-                        <input asp-for="Input.FirstName" class="form-control" placeholder="FirstName" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
-                        </div>
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.LastName" style="margin-bottom:-10px; margin-left:65px;">LastName</label>
-                        <input asp-for="Input.LastName" class="form-control" placeholder="LastName" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.LastName" class="text-danger"></span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.City" style="margin-bottom:-10px; margin-left:65px;">City</label>
-                        <input asp-for="Input.City" class="form-control" placeholder="City" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.City" class="text-danger"></span>
-                        </div>
-                        <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.StreetName" style="margin-bottom:-10px; margin-left:65px;">StreetName</label>
-                        <input asp-for="Input.StreetName" class="form-control" placeholder="StreetName" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                            
-                            <span asp-validation-for="Input.StreetName" class="text-danger"></span>
-                        </div>
-                        </div>
-                        <div class="row">
-                            <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.Government" style="margin-bottom:-10px; margin-left:65px;">Government</label>
-                        <input asp-for="Input.Government" class="form-control" placeholder="Government" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                                
-                                <span asp-validation-for="Input.Government" class="text-danger"></span>
-                            </div>
-                            <div class=" mb-3 col-md-6">
-                        <label class="text-muted " asp-for="Input.NationalId" style="margin-bottom:-10px; margin-left:65px;">NationalId</label>
-                        <input asp-for="Input.NationalId" class="form-control" placeholder="NationalId" style="width:300px; border: 1px solid #ccc; border-radius: 20px; background:#0000; margin-left:50px; " />
-                                
-                                <span asp-validation-for="Input.NationalId" class="text-danger"></span>
-                            </div>
-                            </div>
-                            <div class="col-12  ">
-                    <button id="registerSubmit" type="submit" style="background: linear-gradient(to right, #ebeff5, #886794); color: #fff; font-size: 17px;padding: 10px 45px;border-radius: 20px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-left:100px; width:640px;margin-top:30px;">Register</button>
-                            </div>
-                        
-                </form>
+<div class="auth-wrapper animate-fade-in">
+    <div class="auth-card" style="max-width: 1000px;">
+        <div class="auth-form-side" style="padding: 3rem;">
+            <div class="mb-4 text-center text-lg-start">
+                <h2 class="fw-bold mb-2">Patient <span class="text-gradient">Registration</span></h2>
+                <p class="text-muted">Join ClinicFlow to manage your health records efficiently.</p>
             </div>
-        <div class="col-md-12  pb-3 mb-3">
-            <section>
 
-                    @{
-                        if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                        {
-                            <div class="mb-0">
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.FirstName">First Name</label>
+                            <input asp-for="Input.FirstName" class="form-control" placeholder="John" />
+                            <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.LastName">Last Name</label>
+                            <input asp-for="Input.LastName" class="form-control" placeholder="Doe" />
+                            <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
 
-                            </div>
-                        }
-                        else
-                        {
-                            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                                <div class="mb-0">
-                                    <p>
-                                        @foreach (var provider in Model.ExternalLogins!)
-                                        {
-                                            <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                        }
-                                    </p>
-                                </div>
-                            </form>
-                        }
-                    }
-                </section>
+                    <div class="col-md-12">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.Email">Email Address</label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.Password">Password</label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.NationalId">National ID</label>
+                            <input asp-for="Input.NationalId" class="form-control" placeholder="14-digit ID" />
+                            <span asp-validation-for="Input.NationalId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.Government">Government</label>
+                            <input asp-for="Input.Government" class="form-control" placeholder="e.g. Giza" />
+                            <span asp-validation-for="Input.Government" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.City">City</label>
+                            <input asp-for="Input.City" class="form-control" placeholder="e.g. October" />
+                            <span asp-validation-for="Input.City" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group mb-0">
+                            <label asp-for="Input.StreetName">Street</label>
+                            <input asp-for="Input.StreetName" class="form-control" placeholder="e.g. Nile St." />
+                            <span asp-validation-for="Input.StreetName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="btn btn-primary w-100 py-3 rounded-pill mt-4 mb-3">
+                    Register Account <i class="bi bi-person-plus ms-2"></i>
+                </button>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">Already have an account? <a asp-page="./Login" class="text-primary fw-bold text-decoration-none">Login here</a></p>
+                </div>
+            </form>
+        </div>
+        <div class="auth-image-side d-none d-xl-flex" style="max-width: 350px;">
+            <div class="text-center text-white position-relative z-index-1">
+                <div class="bg-white bg-opacity-20 rounded-circle p-4 d-inline-block mb-4">
+                    <i class="bi bi-person-heart fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Your Health Matters</h4>
+                <p class="opacity-75 small px-4">Take control of your medical history and book appointments in seconds.</p>
             </div>
         </div>
     </div>
 </div>
-<style>
-    .text-gradient {
-        background: linear-gradient(to right, #96afbe, #2d5763);
-        -webkit-background-clip: text; /* For Safari */
-        -webkit-text-fill-color: transparent; /* For Safari */
-        background-clip: text; /* For other browsers */
-        color: transparent;
-        font-size: 30px;
-        font-weight: bold;
-    }
-
-    .hide-on-register {
-        display: none;
-    }
-
-    body {
-        background-color: #c9d6ff;
-        background: linear-gradient(to right, #4f757e, #2d5763);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-    }
-
-    .container {
-        background-color: #fff;
-        border-radius: 10px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
-        position: relative;
-        overflow: hidden;
-        width: 900px;
-        height: 750px;
-        max-width: 100%;
-        min-height: 480px;
-        margin-top: 50px;
-    }
-
-    .login-form {
-        width: 300px;
-        padding: 20px;
-        background-color:   #fff;
-        border-radius: 5px;
-        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-        text-align: center;
-    }
-
-    h1 {
-        margin-bottom: 20px;
-    }
-
-    input {
-        width: 500px;
-        padding: 10px;
-        margin-bottom: 10px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-    }
-
-    button {
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    .image-container {
-        margin-left:   50px; /* Adjust the margin as needed */
-    }
-
-    img {
-        width: 800px;
-        height: auto;
-    }
-
-</style>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+
