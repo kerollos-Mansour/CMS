@@ -208,6 +208,7 @@ body {
     width: 36px;
     height: 36px;
     background: rgba(255,255,255,0.05);
+    color: #94a3b8; /* Default icon color */
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -237,6 +238,44 @@ body {
 
 .footer .form-control::placeholder {
     color: rgba(255,255,255,0.4);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+.dark-mode .glass-card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-table thead tr {
+    background: rgba(248, 250, 252, 0.5);
+    border-bottom: 2px solid rgba(226, 232, 240, 0.5);
+}
+
+.glass-table tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.3);
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(241, 245, 249, 0.5);
+    transform: scale(1.005);
+}
+
+.hover-shadow {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
 }
 
 .filter-white {

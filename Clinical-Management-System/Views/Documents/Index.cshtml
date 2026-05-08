@@ -1,114 +1,141 @@
-﻿@model IEnumerable<Clinical_Management_System.Models.DB_Entities.Document>
+@model IEnumerable<Clinical_Management_System.Models.DB_Entities.Document>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Medical Documents";
 }
 
-<h1>Index</h1>
+<div class="container-fluid py-4 animate-fade-in">
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1 text-gradient">Medical Documents</h2>
+                <p class="text-muted small mb-0">Manage and view patient medical records and uploaded documents.</p>
+            </div>
+            @if (User.IsInRole(Sd.Role_Patient))
+            {
+                <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-plus-circle me-2"></i> Upload New Document
+                </a>
+            }
+        </div>
 
-@if (User.IsInRole(Sd.Role_Patient))
-{
-    <div class="col-12 d-flex justify-content-end">
-        <a asp-controller="Documents" asp-action="Create" class="btn btn-primary shadow-sm" style="background: linear-gradient(to right, #008080, #014d4e);">
-            <i class="bi bi-patch-plus"></i> Create New Documents
-        </a>
+        <div class="table-responsive">
+            <table class="table glass-table align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Date Created</th>
+                        <th>Patient Name</th>
+                        <th>Associated Prescription</th>
+                        <th class="text-center">Preview</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2 text-primary"></i>
+                                    @item.CreatedDate.ToString("dd MMM yyyy")
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-2">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <span class="fw-semibold">@(item.Patient?.FirstName + " " + item.Patient?.LastName ?? "Unknown Patient")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                    <i class="bi bi-prescription me-1"></i> @item.Prescription?.DiagnosisName
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="document-preview-wrapper mx-auto">
+                                    <a href="javascript:void(0);" onclick="showImageModal('@item.Image')" class="d-block shadow-sm rounded-3 overflow-hidden">
+                                        <img src="@item.Image" alt="Document" class="img-fluid" style="height: 50px; width: 70px; object-fit: cover;" />
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@item.DocumentId" class="btn btn-sm btn-outline-primary rounded-pill me-1" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (User.IsInRole(Sd.Role_Patient))
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.DocumentId" class="btn btn-sm btn-outline-info rounded-pill me-1" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.DocumentId" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-folder2-open fs-1 d-block mb-3 opacity-25"></i>
+                                    <p class="mb-0">No documents found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-}
+</div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.CreatedDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Image)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Prescription)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.CreatedDate)
-                </td>
-                <td>
-                    <div class="image-card">
-                        <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#imageModal" onclick="showImageModal('@item.Image')">
-                            <img src="@item.Image" alt="Document Image" class="img-fluid" />
-                        </a>
-                    </div>
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Prescription.DiagnosisName)
-                </td>
-                @if (User.IsInRole(Sd.Role_Patient))
-                {
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.DocumentId" class="btn btn-primary rounded-button" title="Edit">
-                            <i class="bi bi-pencil"></i>
-                        </a>
-                        
-                        <a asp-action="Delete" asp-route-id="@item.DocumentId" class="btn btn-danger rounded-button" title="Delete" >
-                            <i class="bi bi-archive-fill"></i>
-                        </a>
-                    </td>
-                }
-            </tr>
-        }
-    </tbody>
-</table>
-
-<!-- Modal -->
-<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+<!-- Modal for Image Preview -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="imageModalLabel">Document Image</h5>
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
+            <div class="modal-header border-0 bg-light">
+                <h5 class="modal-title fw-bold">Document Preview</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body text-center">
-                <img id="modalImage" src="" alt="Enlarged Document Image" class="img-fluid" />
+            <div class="modal-body p-0 text-center bg-dark">
+                <img id="modalImage" src="" alt="Document" class="img-fluid" style="max-height: 80vh;" />
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    function showImageModal(imageSrc) {
-        document.getElementById("modalImage").src = imageSrc;
-    }
-</script>
+@section Scripts {
+    <script>
+        function showImageModal(imageSrc) {
+            document.getElementById("modalImage").src = imageSrc;
+            const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+            modal.show();
+        }
+    </script>
+}
 
 <style>
-    .image-card {
-        width: 100px; /* Set desired width for card */
-        height: 100px; /* Set desired height for card */
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    .document-preview-wrapper {
+        width: 70px;
+        transition: transform 0.3s ease;
     }
-
-        .image-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .rounded-button {
-        border-radius: 12px; /* Rounded corners */
-        padding: 0.5rem 1rem; /* Padding for the button */
-        border: none; /* Remove border */
-        transition: background-color 0.3s; /* Smooth transition for background color */
+    .document-preview-wrapper:hover {
+        transform: scale(1.1);
     }
-
-        .rounded-button:hover {
-            opacity: 0.8; /* Slightly fade on hover */
-        }
+    .glass-table {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    .glass-table tbody tr {
+        background: rgba(255, 255, 255, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
 </style>
+

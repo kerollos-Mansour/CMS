@@ -1,248 +1,108 @@
-﻿@model Clinical_Management_System.Models.DB_Entities.Prescription
+@model Clinical_Management_System.Models.DB_Entities.Prescription
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Prescription Details";
 }
-<a asp-controller="Prescriptions" asp-action="Index" class="btn " style="font-size:20px">
-    <i class="bi bi-arrow-left"></i>
-</a>
-<h1>Details</h1>
 
-<div>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DiagnosisName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DiagnosisName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DateTime)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DateTime)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Appointment)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Appointment.Type)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.PrescriptionId" style="background: #1f4f5b;
-            color: #fff;
-            font-size: 12px;
-            padding: 10px 45px;
-            border: 1px transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            width:200px;
-            margin-top: 30px;
-            margin-left: 20px;
-            cursor: pointer;">Edit</a> |
-    
-</div>
-<div class="toggle-container">
-    <div class="toggle">
+<div class="container py-5 animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Records
+            </a>
+            <h2 class="fw-bold mb-1 display-5">Clinical <span class="text-gradient">Report</span></h2>
+            <p class="text-muted fs-5">Official prescription record for reference.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light rounded-pill px-4 border" onclick="window.print()">
+                <i class="bi bi-printer me-2"></i> Print
+            </button>
+            @if (User.IsInRole(Sd.Role_Doctor))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.PrescriptionId" class="btn btn-primary rounded-pill px-4 shadow">
+                    <i class="bi bi-pencil me-2"></i> Edit Record
+                </a>
+            }
+        </div>
+    </div>
 
-        <div class="toggle-panel toggle-right">
-            <img src="/assets/logo3.png" alt="Company Logo" id="ilupal" style="width: 150px; height: auto;">
+    <div class="glass-card p-4 p-md-5 mb-5 shadow-lg">
+        <div class="row g-5">
+            <!-- Left Side: Basic Info -->
+            <div class="col-lg-4 border-end border-light">
+                <div class="text-center mb-5">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-4 d-inline-block mb-3">
+                        <i class="bi bi-clipboard2-pulse fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Prescription</h4>
+                    <p class="text-muted small text-uppercase ls-2">ID: #PX-@Model.PrescriptionId.ToString("D5")</p>
+                </div>
 
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Issued On</label>
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3">
+                        <i class="bi bi-calendar3 me-3 text-primary"></i>
+                        <span class="fw-medium text-dark">@Model.DateTime.ToString("MMMM dd, yyyy - hh:mm tt")</span>
+                    </div>
+                </div>
 
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Attending Doctor</label>
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3">
+                        <i class="bi bi-person-badge me-3 text-primary"></i>
+                        <span class="fw-medium text-dark">Dr. @Model.Appointment?.Doctor?.FirstName @Model.Appointment?.Doctor?.LastName</span>
+                    </div>
+                </div>
 
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Patient Name</label>
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3">
+                        <i class="bi bi-person me-3 text-primary"></i>
+                        <span class="fw-medium text-dark">@Model.Appointment?.Patient?.FirstName @Model.Appointment?.Patient?.LastName</span>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Right Side: Diagnosis and Medicines -->
+            <div class="col-lg-8">
+                <div class="mb-5">
+                    <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Medical Diagnosis</h5>
+                    <div class="p-4 bg-primary bg-opacity-5 rounded-4 border border-primary border-opacity-10">
+                        <p class="fs-4 fw-bold text-dark mb-0">@Model.DiagnosisName</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Prescribed Medications</h5>
+                    @if (Model.Medicines != null && Model.Medicines.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var med in Model.Medicines)
+                            {
+                                <div class="list-group-item bg-transparent border-0 px-0 py-3 d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 text-info rounded-circle p-2 me-3">
+                                        <i class="bi bi-capsule"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0 fw-bold text-dark">@med.MedicineName</h6>
+                                        <small class="text-muted">@med.Dose - @med.Duration (@med.Repeat times/day)</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-light text-dark border">Verified</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center bg-light rounded-4">
+                            <i class="bi bi-exclamation-circle fs-2 text-muted mb-2 d-block"></i>
+                            <p class="text-muted mb-0">No specific medicines listed in this report.</p>
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
     </div>
 </div>
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Montserrat', sans-serif;
-    }
-
-
-
-    .container {
-        background-color: #fff;
-        border-radius: 30px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
-        position: relative;
-        overflow: hidden;
-        width: 1000px;
-        max-width: 100%;
-        min-height: 480px;
-        margin-top: 50px;
-    }
-
-        .container h1 {
-            margin: 20px 10px;
-        }
-
-        .container p {
-            font-size: 14px;
-            line-height: 20px;
-            letter-spacing: 0.3px;
-            margin: 10px 0;
-        }
-
-        .container span {
-            font-size: 12px;
-        }
-
-        .container a {
-            color: #333;
-            font-size: 13px;
-            text-decoration: none;
-            margin: 15px 0 10px;
-        }
-
-        .container button {
-            background: #aca1bf;
-            color: #fff;
-            font-size: 12px;
-            padding: 10px 45px;
-            border: 1px  transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-top: 30px;
-            margin-left:30px;
-            cursor: pointer;
-        }
-
-
-            .container button:hover {
-                background-color: transparent;
-                border-color: #aca1bf;
-                color: #0e0e15;
-
-            }
-            .container button.hidden {
-                background-color: transparent;
-                border-color: #aca1bf;
-            }
-
-        .container form {
-
-        }
-
-        .container input {
-            background-color: #eee;
-            border: none;
-            margin: 8px 0;
-            padding: 10px 15px;
-            font-size: 13px;
-            border-radius: 8px;
-            width:450px;
-            outline: none;
-        }
-
-
-        .container select {
-            background-color: #eee;
-            border: none;
-            margin: 8px 0;
-            padding: 10px 15px;
-            font-size: 13px;
-            border-radius: 8px;
-            width: 450px;
-            outline: none;
-        }
-
-    .form-container {
-        position: absolute;
-        top: 0;
-        height: 100%;
-        transition: all 0.6s ease-in-out;
-    }
-
-    .Next {
-        left: 0;
-        width: 50%;
-        opacity: 0;
-        z-index: 1;
-    }
-
-    .container.active .Next {
-        transform: translateX(100%);
-        opacity: 1;
-        z-index: 5;
-        animation: move 0.6s;
-    }
-
-
-
-
-
-    .toggle-container {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 50%;
-        height: 100%;
-        overflow: hidden;
-        transition: all 0.6s ease-in-out;
-        border-radius: 150px 0 0 100px;
-        z-index: 1000;
-    }
-
-    .container.active .toggle-container {
-        transform: translateX(-100%);
-        border-radius: 0 150px 100px 0;
-    }
-
-    .toggle {
-        background-color: #c4dc84;
-        height: 100%;
-        background: linear-gradient(to right, #4f757e, #2d5763);
-
-        color: #fff;
-        position: relative;
-        left: -100%;
-        height: 100%;
-        width: 200%;
-        transform: translateX(0);
-        transition: all 0.6s ease-in-out;
-    }
-
-    .container.active .toggle {
-        transform: translateX(50%);
-    }
-
-    .toggle-panel {
-        position: absolute;
-        width: 50%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding: 0 30px;
-        text-align: center;
-        top: 0;
-        transform: translateX(0);
-        transition: all 0.6s ease-in-out;
-    }
-
-
-
-    .toggle-right {
-        right: 0;
-        transform: translateX(0);
-    }
-
-    .container.active .toggle-right {
-        transform: translateX(200%);
-    }
-
-
-    }
-</style>

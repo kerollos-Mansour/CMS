@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -48,18 +48,20 @@ namespace Clinical_Management_System.Controllers
 
 		public IActionResult Create()
 		{
-			var userId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 			var takenAppointmentIds = _context.Prescriptions.Select(p => p.AppointmentId).ToList();
+			
 			PrescriptionVM prescriptionVM = new()
 			{
 				Appointments = _context.Appointments
-				.Where(a => !takenAppointmentIds.Contains(a.AppointementId)) // Exclude taken appointment IDs
-				.Select(a => new SelectListItem
-				{
-					Value = a.AppointementId.ToString(),
-					Text = a.Reason
-				}).ToList(),
-
+					.Include(a => a.Patient)
+					.Where(a => a.DoctorId == userId && !takenAppointmentIds.Contains(a.AppointementId))
+					.Select(a => new SelectListItem
+					{
+						Value = a.AppointementId.ToString(),
+						Text = $"{a.Patient.FirstName} {a.Patient.LastName} - {a.Reason}"
+					}).ToList(),
+				DateTime = DateTime.Now
 			};
 
 			return View(prescriptionVM);
@@ -84,17 +86,18 @@ namespace Clinical_Management_System.Controllers
 				return RedirectToAction(nameof(Index));
 			}
 
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 			var takenAppointmentIds = await _context.Prescriptions
 				.Select(p => p.AppointmentId)
 				.ToListAsync();
 
 			prescriptionVM.Appointments = await _context.Appointments
-				.Where(a => !takenAppointmentIds.Contains(a.AppointementId))
+				.Include(a => a.Patient)
+				.Where(a => a.DoctorId == userId && !takenAppointmentIds.Contains(a.AppointementId))
 				.Select(a => new SelectListItem
 				{
 					Value = a.AppointementId.ToString(),
-					Text = a.Reason,
-
+					Text = $"{a.Patient.FirstName} {a.Patient.LastName} - {a.Reason}"
 				}).ToListAsync();
 
 			return View(prescriptionVM);
@@ -114,21 +117,26 @@ namespace Clinical_Management_System.Controllers
 			{
 				return NotFound();
 			}
-			var takenAppointmentIds = _context.Prescriptions.Select(p => p.AppointmentId).ToList();
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var takenAppointmentIds = _context.Prescriptions
+				.Where(p => p.PrescriptionId != id) // Exclude current prescription when editing
+				.Select(p => p.AppointmentId)
+				.ToList();
+
 			PrescriptionVM prescriptionVM = new()
 			{
-
 				PrescriptionId = prescription.PrescriptionId,
 				DiagnosisName = prescription.DiagnosisName,
 				DateTime = prescription.DateTime,
 				AppointmentId = prescription.AppointmentId,
 				Appointments = _context.Appointments
-				.Where(a => !takenAppointmentIds.Contains(a.AppointementId))
-				.Select(a => new SelectListItem
-				{
-					Value = a.AppointementId.ToString(),
-				}).ToList(),
-
+					.Include(a => a.Patient)
+					.Where(a => a.DoctorId == userId && (!takenAppointmentIds.Contains(a.AppointementId) || a.AppointementId == prescription.AppointmentId))
+					.Select(a => new SelectListItem
+					{
+						Value = a.AppointementId.ToString(),
+						Text = $"{a.Patient.FirstName} {a.Patient.LastName} - {a.Reason}"
+					}).ToList(),
 			};
 
 			return View(prescriptionVM);
@@ -175,12 +183,19 @@ namespace Clinical_Management_System.Controllers
 				return RedirectToAction(nameof(Index));
 			}
 
-			var takenAppointmentIds = _context.Prescriptions.Select(p => p.AppointmentId).ToList();
+			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var takenAppointmentIds = _context.Prescriptions
+				.Where(p => p.PrescriptionId != id)
+				.Select(p => p.AppointmentId)
+				.ToList();
+
 			prescriptionVM.Appointments = _context.Appointments
-				.Where(a => !takenAppointmentIds.Contains(a.AppointementId))
+				.Include(a => a.Patient)
+				.Where(a => a.DoctorId == userId && (!takenAppointmentIds.Contains(a.AppointementId) || a.AppointementId == prescriptionVM.AppointmentId))
 				.Select(a => new SelectListItem
 				{
 					Value = a.AppointementId.ToString(),
+					Text = $"{a.Patient.FirstName} {a.Patient.LastName} - {a.Reason}"
 				}).ToList();
 
 			return View(prescriptionVM);

@@ -1,4 +1,4 @@
-﻿using Clinical_Management_System.Models;
+using Clinical_Management_System.Models;
 using Clinical_Management_System.Models.DB_Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

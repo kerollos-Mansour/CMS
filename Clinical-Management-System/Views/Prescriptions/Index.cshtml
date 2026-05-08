@@ -4,53 +4,61 @@
     ViewBag.Title = "Prescriptions List";
 }
 
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container py-5 animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5 animate-slide-up">
         <div>
-            <h2 class="fw-bold mb-1">Prescription <span class="text-gradient">Records</span></h2>
-            <p class="text-muted">Review diagnoses and medical history.</p>
+            <h2 class="fw-bold mb-1 display-5">Prescription <span class="text-gradient">Records</span></h2>
+            <p class="text-muted fs-5">Detailed clinical records and medical history.</p>
         </div>
         @if (User.IsInRole(Sd.Role_Doctor))
         {
-            <a asp-controller="Prescriptions" asp-action="Create" class="btn btn-primary">
+            <a asp-controller="Prescriptions" asp-action="Create" class="btn btn-primary px-4 py-2 rounded-pill shadow">
                 <i class="bi bi-patch-plus me-2"></i> New Prescription
             </a>
         }
     </div>
 
-    <div class="card shadow-sm border-0 rounded-4">
+    <div class="glass-card overflow-hidden">
         <div class="card-body p-0">
             @if (Model.Any())
             {
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="bg-light">
-                            <tr>
-                                <th class="ps-4 py-3 border-0">Diagnosis Name</th>
-                                <th class="py-3 border-0">Date</th>
+                    <table class="table table-hover glass-table align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted text-uppercase small ls-1">
+                                <th class="ps-4 py-4">Diagnosis</th>
+                                <th class="py-4">Issued On</th>
                                 @if (User.IsInRole(Sd.Role_Patient))
                                 {
-                                    <th class="py-3 border-0">Physician</th>
+                                    <th class="py-4">Attending Physician</th>
                                 }
-                                <th class="pe-4 py-3 border-0 text-end">Actions</th>
+                                <th class="pe-4 py-4 text-end">Options</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var item in Model)
                             {
-                                <tr>
-                                    <td class="ps-4 py-3 fw-medium">@item.DiagnosisName</td>
+                                <tr class="animate-row">
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-info bg-opacity-10 text-info rounded-3 p-2 me-3">
+                                                <i class="bi bi-clipboard2-pulse fs-5"></i>
+                                            </div>
+                                            <span class="fw-bold text-dark fs-6">@item.DiagnosisName</span>
+                                        </div>
+                                    </td>
                                     <td class="py-3">
-                                        <span class="text-muted"><i class="bi bi-calendar3 me-2"></i> @item.DateTime.ToString("MMM dd, yyyy")</span>
+                                        <div class="text-dark">
+                                            <i class="bi bi-calendar3 me-2 text-primary opacity-50"></i> 
+                                            @item.DateTime.ToString("MMM dd, yyyy")
+                                        </div>
                                     </td>
                                     @if (User.IsInRole(Sd.Role_Patient))
                                     {
                                         <td class="py-3">
                                             <div class="d-flex align-items-center">
-                                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-2">
-                                                    <i class="bi bi-person-heart"></i>
-                                                </div>
-                                                <span>Dr. @item.Appointment.Doctor.FirstName @item.Appointment.Doctor.LastName</span>
+                                                <img src="/assets/doctor-placeholder.png" class="rounded-circle me-2" width="32" height="32" onerror="this.src='https://ui-avatars.com/api/?name=Dr+@item.Appointment.Doctor.FirstName&background=random'" />
+                                                <span class="text-dark">Dr. @item.Appointment.Doctor.FirstName @item.Appointment.Doctor.LastName</span>
                                             </div>
                                         </td>
                                     }
@@ -58,18 +66,18 @@
                                         <div class="btn-group">
                                             @if (User.IsInRole(Sd.Role_Doctor))
                                             {
-                                                <a class="btn btn-sm btn-outline-primary rounded-pill px-3 me-2"
+                                                <a class="btn btn-sm btn-light rounded-pill px-3 me-2 border"
                                                    asp-controller="Prescriptions"
                                                    asp-action="Edit"
                                                    asp-route-id="@item.PrescriptionId">
-                                                    <i class="bi bi-pencil me-1"></i> Edit
+                                                    <i class="bi bi-pencil"></i>
                                                 </a>
                                             }
-                                            <a class="btn btn-sm btn-outline-info rounded-pill px-3"
+                                            <a class="btn btn-sm btn-primary rounded-pill px-4 shadow-sm"
                                                asp-controller="Prescriptions"
                                                asp-action="Details"
                                                asp-route-id="@item.PrescriptionId">
-                                                <i class="bi bi-eye me-1"></i> View
+                                                View Full Report
                                             </a>
                                         </div>
                                     </td>
@@ -82,11 +90,11 @@
             else
             {
                 <div class="text-center py-5">
-                    <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
-                        <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
+                    <div class="bg-light rounded-circle d-inline-flex p-4 mb-4 animate-float">
+                        <i class="bi bi-file-earmark-medical fs-1 text-muted"></i>
                     </div>
-                    <h5 class="text-muted">No prescriptions found</h5>
-                    <p class="text-muted small">When records are added, they will appear here.</p>
+                    <h4 class="text-dark fw-bold">No Records Yet</h4>
+                    <p class="text-muted mx-auto" style="max-width: 300px;">When prescriptions are generated after appointments, they will appear here.</p>
                 </div>
             }
         </div>

@@ -15,6 +15,7 @@ namespace Clinical_Management_System.Models.DB_Entities
 		[Required]
         [MaxLength(100, ErrorMessage = "Dose can't be longer than 100 characters")]
         public string Dose { get; set; } = string.Empty;
+
 		[Required]
         [MaxLength(200, ErrorMessage = "Duration can't be longer than 200 characters")]
         public string Duration { get; set; } = string.Empty;

@@ -1,4 +1,4 @@
-﻿using Clinical_Management_System.Data;
+using Clinical_Management_System.Data;
 using Clinical_Management_System.Models.DB_Entities;
 using Clinical_Management_System.Repository.IRepositery;
 using Clinical_Management_System.Utitlity;
@@ -33,7 +33,7 @@ public class AppointmentsController : Controller
 		else if (User.IsInRole(Sd.Role_Patient))
 		{
 			var patientAppointments = _unitOfWork.appointmentRepository
-					.GetAll(a => a.DoctorId == userId, "Doctor", "Schedule", "Clinic");
+					.GetAll(a => a.PatientId == userId, "Doctor", "Schedule", "Clinic");
 			return View(patientAppointments);
 		}
 

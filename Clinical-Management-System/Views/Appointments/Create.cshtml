@@ -1,85 +1,99 @@
 @model Appointment
+@using System.Security.Claims
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold mb-0">Book an <span class="text-gradient">Appointment</span></h2>
-                <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
-                    <i class="bi bi-arrow-left me-2"></i> Back
+@{
+    ViewData["Title"] = "Book Appointment";
+}
+
+<div class="auth-wrapper animate-fade-in">
+    <div class="auth-card" style="max-width: 1100px;">
+        <div class="auth-form-side" style="padding: 3.5rem;">
+            <div class="mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                    <i class="bi bi-arrow-left me-1"></i> My Appointments
                 </a>
+                <h2 class="fw-bold mb-2">Book <span class="text-gradient">Appointment</span></h2>
+                <p class="text-muted">Register your clinical visit in seconds.</p>
             </div>
 
-            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
-                <div class="bg-primary p-4 text-white">
-                    <h5 class="mb-1">Appointment Details</h5>
-                    <p class="mb-0 opacity-75 small">Fill in the information below to register your clinical visit.</p>
+            <form asp-controller="Appointments" asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+                <input type="hidden" asp-for="PatientId" value="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="Type">Visit Type</label>
+                            <input asp-for="Type" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. Consultation" required />
+                            <span asp-validation-for="Type" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="DoctorId">Specialist</label>
+                            <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
+                                <option value="">Choose Doctor</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="auth-input-group">
+                            <label asp-for="Reason">Reason for Visit</label>
+                            <input asp-for="Reason" class="form-control rounded-3 py-2 border-light bg-light" placeholder="Briefly describe your concern" required />
+                            <span asp-validation-for="Reason" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="ClinicId">Clinic Location</label>
+                            <select asp-for="ClinicId" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
+                                <option value="">Select Clinic</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="ScheduleId">Time Slot</label>
+                            <select asp-for="ScheduleId" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
+                                <option value="">Select Slot</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="auth-input-group">
+                            <label asp-for="Notes">Additional Notes</label>
+                            <textarea asp-for="Notes" class="form-control rounded-3 border-light bg-light" rows="3" placeholder="Any special requests?"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger small"></span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="card-body p-4 p-md-5">
-                    <form asp-controller="Appointments" asp-action="Create" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+                <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill mt-4 shadow-sm fw-bold">
+                    Confirm Booking <i class="bi bi-calendar-check ms-2"></i>
+                </button>
+            </form>
+        </div>
 
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <div class="form-floating mb-3">
-                                    <input asp-for="Type" class="form-control rounded-3 border-light bg-light" placeholder="e.g. Consultation" />
-                                    <label asp-for="Type">Appointment Type</label>
-                                    <span asp-validation-for="Type" class="text-danger small"></span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating mb-3">
-                                    <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select rounded-3 border-light bg-light">
-                                        <option value="">-- Choose Specialist --</option>
-                                    </select>
-                                    <label asp-for="DoctorId">Select Doctor</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating mb-3">
-                                    <input asp-for="Reason" class="form-control rounded-3 border-light bg-light" placeholder="Reason for Appointment" />
-                                    <label asp-for="Reason">Reason for Visit</label>
-                                    <span asp-validation-for="Reason" class="text-danger small"></span>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-floating mb-3">
-                                    <select asp-for="ClinicId" class="form-select rounded-3 border-light bg-light">
-                                        <option value="">-- Select Clinic --</option>
-                                    </select>
-                                    <label asp-for="ClinicId">Clinic Location</label>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-floating mb-3">
-                                    <select asp-for="ScheduleId" class="form-select rounded-3 border-light bg-light">
-                                        <option value="">-- Select Time Slot --</option>
-                                    </select>
-                                    <label asp-for="ScheduleId">Available Schedule</label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-floating mb-4">
-                                    <textarea asp-for="Notes" class="form-control rounded-3 border-light bg-light" style="height: 100px" placeholder="Additional Notes"></textarea>
-                                    <label asp-for="Notes">Additional Notes (Optional)</label>
-                                    <span asp-validation-for="Notes" class="text-danger small"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <input type="hidden" asp-for="PatientId" value="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value" />
-                        
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg rounded-pill py-3">
-                                <i class="bi bi-calendar-check me-2"></i> Confirm Appointment
-                            </button>
-                        </div>
-                    </form>
+        <div class="auth-image-side d-none d-lg-flex" style="background: linear-gradient(135deg, #1f4f5b 0%, #112d34 100%);">
+            <div class="text-center text-white p-5">
+                <div class="bg-white bg-opacity-10 rounded-circle p-4 d-inline-block mb-4 animate-float">
+                    <i class="bi bi-shield-plus fs-1 text-info"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Healthcare First</h4>
+                <p class="opacity-75 small mb-4">Your health is our top priority. We use advanced technology to ensure you get the best medical care possible.</p>
+                
+                <div class="bg-white bg-opacity-5 p-4 rounded-4 backdrop-blur text-start">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-clock-history me-3 text-info"></i>
+                        <small>Instant availability tracking</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-lock me-3 text-info"></i>
+                        <small>Secure medical record handling</small>
+                    </div>
                 </div>
             </div>
         </div>
@@ -87,8 +101,7 @@
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-
+    <partial name="_ValidationScriptsPartial" />
     <script type="text/javascript">
     $(document).ready(function () {
         $('#DoctorId').change(function () {
@@ -99,15 +112,15 @@
                     type: 'GET',
                     data: { doctorId: doctorId },
                     success: function (data) {
-                        $('#ClinicId').empty().append('<option value="">-- Select Clinic --</option>');
+                        $('#ClinicId').empty().append('<option value="">Select Clinic</option>');
                         $.each(data.clinics, function (index, clinic) {
                             $('#ClinicId').append('<option value="' + clinic.clinicId + '">' + clinic.streetName + '</option>');
                         });
 
-                        $('#ScheduleId').empty().append('<option value="">-- Select Time Slot --</option>');
+                        $('#ScheduleId').empty().append('<option value="">Select Slot</option>');
                         $.each(data.schedules, function (index, schedule) {
                             const date = new Date(schedule.availableDateTime);
-                            const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                            const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
                             $('#ScheduleId').append('<option value="' + schedule.id + '">' + formattedDate + '</option>');
                         });
                     }
