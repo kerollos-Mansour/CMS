@@ -1,85 +1,99 @@
-﻿@model IEnumerable<Medicine>
+@model IEnumerable<Medicine>
 
 @{
-    ViewBag.Title = "Medicines List";
+    ViewBag.Title = "Medicines Management";
 }
-@if (User.IsInRole(Sd.Role_Doctor))
-                            {
-<div class="col-12 d-flex justify-content-end">
-    <a asp-controller="Medicines" asp-action="Create" class="btn btn-primary shadow-sm" style="background: #008080;">
-        <i class="bi bi-patch-plus"></i> Create New Medicine
-    </a>
-</div>
-                            }
-<div class="card shadow border-0 mt-2">
-    <div class="card-header text-light text-center"style="background: #008080;">
-        <h2 class="m-0">Medicines</h2>
-    </div>
 
-    <div class="card-body">
-        @if (Model.Any())
-        {
-            <table class="table table-hover table-striped table-lg table-borderless text-center align-middle">
+<div class="container-fluid py-4 animate-fade-in">
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1 text-gradient">Medicines Inventory</h2>
+                <p class="text-muted small mb-0">Track and manage medications assigned to patient prescriptions.</p>
+            </div>
+            @if (User.IsInRole(Sd.Role_Doctor))
+            {
+                <a asp-controller="Medicines" asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-plus-circle me-2"></i> Register New Medicine
+                </a>
+            }
+        </div>
+
+        <div class="table-responsive">
+            <table class="table glass-table align-middle">
                 <thead>
                     <tr>
-                        <th scope="col">Medicine Name</th>
-                        <th scope="col">Dose</th>
-                        <th scope="col">Duration</th>
-                        <th scope="col">Repeat</th>
-                        <th scope="col">Prescription</th>
+                        <th class="ps-4">Medicine Name</th>
+                        <th>Dosage</th>
+                        <th>Duration</th>
+                        <th>Frequency (Daily)</th>
+                        <th>Linked Prescription</th>
                         @if (User.IsInRole(Sd.Role_Doctor))
                         {
-                            <th scope="col">Actions</th>
+                            <th class="text-end pe-4">Actions</th>
                         }
                     </tr>
                 </thead>
-                <tbody class="table-group-divider">
+                <tbody>
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td>@item.MedicineName</td>
-                            <td>@item.Dose</td>
-                            <td>@item.Duration</td>
-                            <td>@item.Repeat</td>
-                            <td>@item.Prescription.DiagnosisName</td>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-2">
+                                        <i class="bi bi-capsule"></i>
+                                    </div>
+                                    <span class="fw-bold">@item.MedicineName</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                    @item.Dose
+                                </span>
+                            </td>
+                            <td>
+                                <div class="small text-muted">
+                                    <i class="bi bi-calendar-check me-1"></i> @item.Duration
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Repeat <small class="text-muted">times/day</small></div>
+                            </td>
+                            <td>
+                                <span class="text-primary small fw-medium">
+                                    <i class="bi bi-prescription2 me-1"></i> @item.Prescription.DiagnosisName
+                                </span>
+                            </td>
                             @if (User.IsInRole(Sd.Role_Doctor))
                             {
-
-                                <td>
-                                    <div class="d-flex justify-content-center">
-                                    <a class="btn btn-sm btn-primary me-2 "style="background: #008080;"
-                                       asp-controller="Medicines"
-                                       asp-action="Edit"
-                                       asp-route-id="@item.MedicineId"
-                                       aria-label="Edit @item.MedicineName">
-                                        <i class="bi bi-pencil-square" ></i> Edit
-                                    </a>
-                                   <!-- <a class="btn btn-sm btn-danger"
-                                       asp-controller="Medicines"
-                                       asp-action="Delete"
-                                       asp-route-id="@item.MedicineId"
-                                       aria-label="Delete @item.MedicineName">
-                                        <i class="bi bi-trash-fill"></i> Delete
-                                     </a>-->
-                                    <a class="btn btn-sm btn-info"
-                                       asp-controller="Medicines"
-                                       asp-action="Details"
-                                       asp-route-id="@item.MedicineId"
-                                       aria-label="Details for @item.MedicineName">
-                                        <i class="bi bi-info-circle"></i> Details
-                                    </a>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a class="btn btn-sm btn-outline-primary rounded-pill me-1"
+                                           asp-controller="Medicines" asp-action="Edit" asp-route-id="@item.MedicineId" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a class="btn btn-sm btn-outline-info rounded-pill"
+                                           asp-controller="Medicines" asp-action="Details" asp-route-id="@item.MedicineId" title="Details">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-capsule-pill fs-1 d-block mb-3 opacity-25"></i>
+                                    <p class="mb-0">No medicines found in the inventory.</p>
                                 </div>
-                            </td>}
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
-        }
-        else
-        {
-            <div class="alert alert-warning text-center">
-                No medicines found. Please create one!
-            </div>
-        }
+        </div>
     </div>
 </div>

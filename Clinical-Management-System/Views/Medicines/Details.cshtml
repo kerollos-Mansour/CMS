@@ -1,257 +1,109 @@
-﻿@model Medicine
+@model Medicine
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Medicine Details";
 }
 
-<h1>Details</h1>
+<div class="container py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card overflow-hidden">
+                <div class="bg-gradient-primary p-4 text-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-3 me-3">
+                            <i class="bi bi-capsule fs-3"></i>
+                        </div>
+                        <div>
+                            <h2 class="h4 fw-bold mb-0">Medicine Details</h2>
+                            <p class="small opacity-75 mb-0">Complete medication information</p>
+                        </div>
+                    </div>
+                    <a asp-action="Index" class="btn btn-sm btn-light rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
 
-<div>
-    <h4>Medicine</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MedicineName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MedicineName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Dose)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Dose)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Duration)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Duration)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Repeat)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Repeat)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Prescription)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Prescription.DiagnosisName)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MedicineId" style=" background: #1f4f5b;
-            color: #fff;
-            font-size: 12px;
-            padding: 10px 45px;
-            border: 1px transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            width:200px;
-            margin-top: 30px;
-            margin-left: 20px;
-            cursor: pointer;">Edit</a> |
-    
-</div>
-<div class="toggle-container">
-    <div class="toggle">
+                <div class="card-body p-4 p-md-5">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-4 border border-white h-100">
+                                <label class="text-uppercase ls-1 fw-bold text-muted d-block mb-2" style="font-size: 10px;">Medicine Name</label>
+                                <div class="d-flex align-items-center text-dark">
+                                    <i class="bi bi-tag text-primary me-2"></i>
+                                    <span class="fw-bold fs-5">@Model.MedicineName</span>
+                                </div>
+                            </div>
+                        </div>
 
-        <div class="toggle-panel toggle-right">
-            <img src="/assets/logo3.png" alt="Company Logo" id="ilupal" style="width: 150px; height: auto;">
-            <a asp-action="Index">
-                <button type="submit">Back to List </button>
-            </a>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-4 border border-white h-100">
+                                <label class="text-uppercase ls-1 fw-bold text-muted d-block mb-2" style="font-size: 10px;">Dosage Amount</label>
+                                <div class="d-flex align-items-center text-dark">
+                                    <i class="bi bi-droplet text-info me-2"></i>
+                                    <span class="fw-bold fs-5">@Model.Dose</span>
+                                </div>
+                            </div>
+                        </div>
 
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-4 border border-white h-100">
+                                <label class="text-uppercase ls-1 fw-bold text-muted d-block mb-2" style="font-size: 10px;">Treatment Duration</label>
+                                <div class="d-flex align-items-center text-dark">
+                                    <i class="bi bi-calendar3 text-primary me-2"></i>
+                                    <span class="fw-bold fs-5">@Model.Duration</span>
+                                </div>
+                            </div>
+                        </div>
 
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded-4 border border-white h-100">
+                                <label class="text-uppercase ls-1 fw-bold text-muted d-block mb-2" style="font-size: 10px;">Daily Frequency</label>
+                                <div class="d-flex align-items-center text-dark">
+                                    <i class="bi bi-arrow-repeat text-warning me-2"></i>
+                                    <span class="fw-bold fs-5">@Model.Repeat times/day</span>
+                                </div>
+                            </div>
+                        </div>
 
+                        <div class="col-12">
+                            <div class="p-4 bg-primary bg-opacity-5 rounded-4 border border-primary border-opacity-10 mt-2">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-prescription2 text-primary fs-4 me-2"></i>
+                                    <h5 class="fw-bold mb-0">Prescription Link</h5>
+                                </div>
+                                <div class="row align-items-center">
+                                    <div class="col-auto">
+                                        <div class="bg-white rounded-circle p-2 shadow-sm">
+                                            <i class="bi bi-file-earmark-medical text-primary fs-5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="fw-bold text-dark">Diagnosis: @Model.Prescription.DiagnosisName</div>
+                                        <div class="small text-muted">Issued on: @Model.Prescription.DateTime.ToString("MMM dd, yyyy")</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <a asp-controller="Prescriptions" asp-action="Details" asp-route-id="@Model.PrescriptionId" class="btn btn-sm btn-outline-primary rounded-pill">
+                                            View Prescription
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (User.IsInRole(Sd.Role_Doctor))
+                    {
+                        <div class="d-flex gap-2 mt-5">
+                            <a asp-action="Edit" asp-route-id="@Model.MedicineId" class="btn btn-primary px-5 py-3 rounded-pill shadow-sm fw-bold flex-grow-1">
+                                <i class="bi bi-pencil-square me-2"></i> Edit Medicine Info
+                            </a>
+                            <button class="btn btn-light rounded-circle p-3 text-muted border-0" title="More Options">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
         </div>
     </div>
-</div>
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Montserrat', sans-serif;
-    }
-
-
-
-    .container {
-        background-color: #fff;
-        border-radius: 30px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
-        position: relative;
-        overflow: hidden;
-        width: 1000px;
-        max-width: 100%;
-        min-height: 480px;
-        margin-top: 50px;
-    }
-
-        .container h1 {
-            margin: 20px 10px;
-        }
-
-        .container p {
-            font-size: 14px;
-            line-height: 20px;
-            letter-spacing: 0.3px;
-            margin: 10px 0;
-        }
-
-        .container span {
-            font-size: 12px;
-        }
-
-        .container a {
-            color: #333;
-            font-size: 13px;
-            text-decoration: none;
-        }
-
-        .container button {
-            background: #aca1bf;
-            color: #fff;
-            font-size: 12px;
-            padding: 10px 45px;
-            border: 1px transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-top: 30px;
-            margin-left: 30px;
-            cursor: pointer;
-        }
-
-
-            .container button:hover {
-                background-color: transparent;
-                border-color: #aca1bf;
-                color: #0e0e15;
-            }
-
-            .container button.hidden {
-                background-color: transparent;
-                border-color: #aca1bf;
-            }
-
-        .container form {
-        }
-
-        .container input {
-            background-color: #eee;
-            border: none;
-            margin: 8px 0;
-            padding: 10px 15px;
-            font-size: 13px;
-            border-radius: 8px;
-            width: 450px;
-            outline: none;
-        }
-
-
-        .container select {
-            background-color: #eee;
-            border: none;
-            margin: 8px 0;
-            padding: 10px 15px;
-            font-size: 13px;
-            border-radius: 8px;
-            width: 450px;
-            outline: none;
-        }
-
-    .form-container {
-        position: absolute;
-        top: 0;
-        height: 100%;
-        transition: all 0.6s ease-in-out;
-    }
-
-    .Next {
-        left: 0;
-        width: 50%;
-        opacity: 0;
-        z-index: 1;
-    }
-
-    .container.active .Next {
-        transform: translateX(100%);
-        opacity: 1;
-        z-index: 5;
-        animation: move 0.6s;
-    }
-
-
-
-
-
-    .toggle-container {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 50%;
-        height: 100%;
-        overflow: hidden;
-        transition: all 0.6s ease-in-out;
-        border-radius: 150px 0 0 100px;
-        z-index: 1000;
-    }
-
-    .container.active .toggle-container {
-        transform: translateX(-100%);
-        border-radius: 0 150px 100px 0;
-    }
-
-    .toggle {
-        background-color: #c4dc84;
-        height: 100%;
-        background: linear-gradient(to right, #4f757e, #2d5763);
-        color: #fff;
-        position: relative;
-        left: -100%;
-        height: 100%;
-        width: 200%;
-        transform: translateX(0);
-        transition: all 0.6s ease-in-out;
-    }
-
-    .container.active .toggle {
-        transform: translateX(50%);
-    }
-
-    .toggle-panel {
-        position: absolute;
-        width: 50%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding: 0 30px;
-        text-align: center;
-        top: 0;
-        transform: translateX(0);
-        transition: all 0.6s ease-in-out;
-    }
-
-
-
-    .toggle-right {
-        right: 0;
-        transform: translateX(0);
-    }
-
-    .container.active .toggle-right {
-        transform: translateX(200%);
-    }
-
-    }
-</style>
+</div>
