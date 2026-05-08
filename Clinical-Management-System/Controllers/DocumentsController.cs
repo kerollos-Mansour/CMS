@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -30,12 +30,28 @@ namespace Clinical_Management_System.Controllers
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var documentList = await _context.Documents
-                .Where(d => d.Prescription.Appointment.PatientId == userId || d.Prescription.Appointment.DoctorId == userId)
-                .Include(d => d.Patient)
-                .Include(d => d.Prescription)
-                .ToListAsync();
-            return View(documentList);
+            
+            if (User.IsInRole(Sd.Role_Doctor))
+            {
+                // For Doctors: Show all patients who have appointments with them
+                var patients = await _context.Appointments
+                    .Where(a => a.DoctorId == userId)
+                    .Select(a => a.Patient)
+                    .Distinct()
+                    .Include(p => p.Documents).ThenInclude(d => d.Prescription)
+                    .ToListAsync();
+                
+                return View("PatientHub", patients);
+            }
+            else
+            {
+                // For Patients: Show only their own documents
+                var documentList = await _context.Documents
+                    .Where(d => d.PatientId == userId)
+                    .Include(d => d.Prescription)
+                    .ToListAsync();
+                return View(documentList);
+            }
         }
 
         // GET: Documents/Details/5

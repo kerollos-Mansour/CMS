@@ -67,5 +67,16 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Check if appointmentId is in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const appointmentId = urlParams.get('appointmentId');
+            
+            if (appointmentId) {
+                $('#AppointmentId').val(appointmentId);
+            }
+        });
+    </script>
 }
 

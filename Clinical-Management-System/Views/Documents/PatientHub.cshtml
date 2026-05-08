@@ -1,0 +1,109 @@
+@model IEnumerable<Clinical_Management_System.Models.DB_Entities.Patient>
+
+@{
+    ViewData["Title"] = "Patient Management Hub";
+}
+
+<div class="container-fluid py-4 animate-fade-in">
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1 text-gradient">Patient Management</h2>
+                <p class="text-muted small mb-0">Overview of all patients who have interacted with your clinic.</p>
+            </div>
+            <div class="bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill small fw-bold">
+                <i class="bi bi-people-fill me-1"></i> Total Patients: @Model.Count()
+            </div>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var patient in Model)
+            {
+                <div class="col-xl-4 col-md-6">
+                    <div class="glass-card p-3 border border-white h-100 transition-hover shadow-sm">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-gradient-primary text-white rounded-circle p-3 me-3 shadow-sm">
+                                <i class="bi bi-person-bounding-box fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">@patient.FirstName @patient.LastName</h5>
+                                <p class="text-muted small mb-0">@patient.Email</p>
+                            </div>
+                        </div>
+
+                        <div class="p-2 bg-light rounded-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="text-muted"><i class="bi bi-files me-1"></i> Medical Files:</span>
+                                <span class="badge bg-primary rounded-pill">@patient.Documents?.Count()</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-sm btn-outline-primary rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#docs-@patient.Id">
+                                <i class="bi bi-folder2-open me-1"></i> View Documents
+                            </button>
+                            <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-light rounded-pill text-muted">
+                                <i class="bi bi-calendar-event me-1"></i> Appointment History
+                            </a>
+                        </div>
+
+                        <!-- Collapsible Documents Area -->
+                        <div class="collapse mt-3" id="docs-@patient.Id">
+                            <div class="p-3 bg-white bg-opacity-50 rounded-3 border">
+                                @if (patient.Documents != null && patient.Documents.Any())
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var doc in patient.Documents)
+                                        {
+                                            <li class="d-flex align-items-center mb-2 pb-2 border-bottom border-white">
+                                                <div class="bg-white rounded p-1 me-2 shadow-sm">
+                                                    <img src="@doc.Image" style="width: 30px; height: 30px; object-fit: cover;" class="rounded" />
+                                                </div>
+                                                <div class="flex-grow-1 overflow-hidden">
+                                                    <div class="small fw-bold text-truncate">@doc.Prescription?.DiagnosisName</div>
+                                                    <div class="x-small text-muted">@doc.CreatedDate.ToString("dd MMM yyyy")</div>
+                                                </div>
+                                                <a href="@doc.Image" target="_blank" class="btn btn-sm btn-link p-0"><i class="bi bi-download"></i></a>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-3">
+                                        <i class="bi bi-info-circle text-muted mb-1 d-block"></i>
+                                        <span class="x-small text-muted">No documents uploaded by this patient.</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            @if (!Model.Any())
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="text-muted">
+                        <i class="bi bi-person-x fs-1 d-block mb-3 opacity-25"></i>
+                        <p class="mb-0">You don't have any patients registered in your records yet.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-hover {
+        transition: all 0.3s ease;
+    }
+    .transition-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        border-color: var(--bs-primary) !important;
+    }
+    .x-small {
+        font-size: 0.75rem;
+    }
+</style>

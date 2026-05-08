@@ -103,4 +103,15 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Check if prescriptionId is in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const prescriptionId = urlParams.get('prescriptionId');
+            
+            if (prescriptionId) {
+                $('#PrescriptionId').val(prescriptionId);
+            }
+        });
+    </script>
 }

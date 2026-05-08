@@ -72,8 +72,16 @@
                     </div>
                 </div>
 
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+                    <h5 class="fw-bold mb-0 text-dark">Prescribed Medications</h5>
+                    @if (User.IsInRole(Sd.Role_Doctor))
+                    {
+                        <a asp-controller="Medicines" asp-action="Create" asp-route-prescriptionId="@Model.PrescriptionId" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <i class="bi bi-plus-lg me-1"></i> Add Medicine
+                        </a>
+                    }
+                </div>
                 <div>
-                    <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Prescribed Medications</h5>
                     @if (Model.Medicines != null && Model.Medicines.Any())
                     {
                         <div class="list-group list-group-flush">
@@ -87,9 +95,12 @@
                                         <h6 class="mb-0 fw-bold text-dark">@med.MedicineName</h6>
                                         <small class="text-muted">@med.Dose - @med.Duration (@med.Repeat times/day)</small>
                                     </div>
-                                    <div class="text-end">
-                                        <span class="badge bg-light text-dark border">Verified</span>
-                                    </div>
+                                    @if (User.IsInRole(Sd.Role_Doctor))
+                                    {
+                                        <div class="text-end">
+                                            <a asp-controller="Medicines" asp-action="Edit" asp-route-id="@med.MedicineId" class="btn btn-sm btn-light rounded-circle"><i class="bi bi-pencil"></i></a>
+                                        </div>
+                                    }
                                 </div>
                             }
                         </div>

@@ -36,7 +36,9 @@ namespace Clinical_Management_System.Controllers
 			}
 
 			var prescription = await _context.Prescriptions
-				.Include(p => p.Appointment)
+				.Include(p => p.Appointment).ThenInclude(a => a.Doctor)
+				.Include(p => p.Appointment).ThenInclude(a => a.Patient)
+				.Include(p => p.Medicines)
 				.FirstOrDefaultAsync(m => m.PrescriptionId == id);
 			if (prescription == null)
 			{
@@ -46,22 +48,34 @@ namespace Clinical_Management_System.Controllers
 			return View(prescription);
 		}
 
-		public IActionResult Create()
+		public IActionResult Create(int? appointmentId)
 		{
 			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 			var takenAppointmentIds = _context.Prescriptions.Select(p => p.AppointmentId).ToList();
 			
+			var query = _context.Appointments
+				.Include(a => a.Patient)
+				.Where(a => a.DoctorId == userId);
+
+			// If we have a specific appointmentId, we want to make sure it's in the list even if it was "taken"
+			if (appointmentId.HasValue)
+			{
+				query = query.Where(a => !takenAppointmentIds.Contains(a.AppointementId) || a.AppointementId == appointmentId.Value);
+			}
+			else
+			{
+				query = query.Where(a => !takenAppointmentIds.Contains(a.AppointementId));
+			}
+
 			PrescriptionVM prescriptionVM = new()
 			{
-				Appointments = _context.Appointments
-					.Include(a => a.Patient)
-					.Where(a => a.DoctorId == userId && !takenAppointmentIds.Contains(a.AppointementId))
-					.Select(a => new SelectListItem
+				Appointments = query.Select(a => new SelectListItem
 					{
 						Value = a.AppointementId.ToString(),
 						Text = $"{a.Patient.FirstName} {a.Patient.LastName} - {a.Reason}"
 					}).ToList(),
-				DateTime = DateTime.Now
+				DateTime = DateTime.Now,
+				AppointmentId = appointmentId ?? 0
 			};
 
 			return View(prescriptionVM);

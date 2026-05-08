@@ -26,8 +26,9 @@
                 <div class="auth-input-group">
                     <label asp-for="Status">Appointment Status</label>
                     <select asp-for="Status" class="form-select rounded-3 py-2 border-light bg-light">
-                        <option value="Confirmed">Confirmed</option>
                         <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Completed">Completed</option>
                         <option value="Cancelled">Cancelled</option>
                     </select>
                     <span asp-validation-for="Status" class="text-danger small"></span>

@@ -28,14 +28,18 @@
                                 <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
-                                    @if (User.IsInRole(Sd.Role_Doctor))
-                                    {
-                                        <li><a class="dropdown-item py-2" asp-action="UpdateAppointment" asp-route-id="@appointment.AppointementId"><i class="bi bi-pencil me-2"></i> Edit</a></li>
-                                        <li><a class="dropdown-item py-2 text-danger" asp-action="Delete" asp-route-id="@appointment.AppointementId"><i class="bi bi-trash me-2"></i> Delete</a></li>
-                                    }
-                                    <li><a class="dropdown-item py-2" href="#"><i class="bi bi-info-circle me-2"></i> Details</a></li>
-                                </ul>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
+                                        @if (User.IsInRole(Sd.Role_Doctor))
+                                        {
+                                            <li><a class="dropdown-item py-2" asp-action="UpdateAppointment" asp-route-id="@appointment.AppointementId"><i class="bi bi-pencil me-2"></i> Update Status</a></li>
+                                            @if (appointment.Status == "Completed")
+                                            {
+                                                <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId"><i class="bi bi-file-earmark-medical me-2"></i> Write Prescription</a></li>
+                                            }
+                                            <li><a class="dropdown-item py-2 text-danger" asp-action="Delete" asp-route-id="@appointment.AppointementId"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                        }
+                                        <li><a class="dropdown-item py-2" href="#"><i class="bi bi-info-circle me-2"></i> Details</a></li>
+                                    </ul>
                             </div>
                         </div>
 
