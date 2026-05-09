@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Clinical_Management_System.Models.Enums;
 
 namespace Clinical_Management_System.Models.DB_Entities
 {
@@ -35,6 +36,12 @@ namespace Clinical_Management_System.Models.DB_Entities
         [Range(5, 120)]
         [Display(Name = "Consultation Duration (Minutes)")]
         public int ConsultationDuration { get; set; } = 15;
+
+        // Working Days (Flags Enum)
+        public WorkingDays OperatingDays { get; set; } = WorkingDays.Monday | WorkingDays.Tuesday | WorkingDays.Wednesday | WorkingDays.Thursday | WorkingDays.Saturday;
+
+        [NotMapped]
+        public List<WorkingDays> SelectedDays { get; set; } = new List<WorkingDays>();
 
         public string DoctorId { get; set; }=string.Empty;
         [ValidateNever]

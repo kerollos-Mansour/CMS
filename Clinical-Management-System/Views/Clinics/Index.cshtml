@@ -22,9 +22,10 @@
                     <tr>
                         <th class="ps-4">Clinic Info</th>
                         <th>Operating Hours</th>
+                        <th>Duration</th>
+                        <th>Consultation Fee</th>
                         <th>Location</th>
                         <th>Floor/Bldg</th>
-                        <th>Attending Doctor</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
@@ -45,8 +46,18 @@
                             </td>
                             <td>
                                 <div class="d-flex flex-column small">
-                                    <span class="text-success"><i class="bi bi-clock me-1"></i> Opens: @clinic.OpenTime.ToString(@"hh\:mm")</span>
-                                    <span class="text-danger"><i class="bi bi-clock-history me-1"></i> Closes: @clinic.CloseTime.ToString(@"hh\:mm")</span>
+                                    <span class="text-success fw-medium"><i class="bi bi-clock me-1"></i> Opens: @clinic.OpenTime.ToString(@"hh\:mm")</span>
+                                    <span class="text-danger fw-medium"><i class="bi bi-clock-history me-1"></i> Closes: @clinic.CloseTime.ToString(@"hh\:mm")</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border px-3 py-2 rounded-pill small fw-bold">
+                                    <i class="bi bi-hourglass-split me-1"></i> @clinic.ConsultationDuration Min
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-success">
+                                    $@clinic.ConsultationFee.ToString("N2")
                                 </div>
                             </td>
                             <td>
@@ -56,11 +67,6 @@
                                 <span class="badge bg-light text-dark border">
                                     Fl @clinic.Floor, Bldg @clinic.BuildingNum
                                 </span>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="small fw-semibold text-primary">Dr. @clinic.Doctor.FirstName @clinic.Doctor.LastName</div>
-                                </div>
                             </td>
                             <td class="text-end pe-4">
                                 <div class="btn-group">

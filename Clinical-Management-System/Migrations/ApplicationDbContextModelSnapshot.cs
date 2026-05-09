@@ -131,6 +131,9 @@ namespace Clinical_Management_System.Migrations
                     b.Property<TimeSpan>("CloseTime")
                         .HasColumnType("time");
 
+                    b.Property<int>("ConsultationDuration")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("ConsultationFee")
                         .HasColumnType("decimal(18,2)");
 
@@ -148,6 +151,9 @@ namespace Clinical_Management_System.Migrations
 
                     b.Property<TimeSpan>("OpenTime")
                         .HasColumnType("time");
+
+                    b.Property<int>("OperatingDays")
+                        .HasColumnType("int");
 
                     b.Property<string>("StreetName")
                         .IsRequired()

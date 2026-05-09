@@ -1,3 +1,4 @@
+@using Clinical_Management_System.Models.Enums
 @model Clinical_Management_System.Models.DB_Entities.Clinic
 
 @{
@@ -77,7 +78,7 @@
                             <span asp-validation-for="Floor" class="text-danger small"></span>
                         </div>
                     </div>
-                    <div class="col-md-8">
+                    <div class="col-md-4">
                         <div class="auth-input-group">
                             <label asp-for="ConsultationFee">Consultation Fee</label>
                             <div class="input-group">
@@ -86,6 +87,32 @@
                             </div>
                             <span asp-validation-for="ConsultationFee" class="text-danger small"></span>
                         </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="auth-input-group">
+                            <label asp-for="ConsultationDuration">Duration (Min)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-primary bg-opacity-10 border-primary border-opacity-50 text-primary"><i class="bi bi-hourglass-split"></i></span>
+                                <input asp-for="ConsultationDuration" type="number" min="5" max="120" class="form-control rounded-end-3 py-2 border-primary border-opacity-50 bg-white text-primary fw-bold" placeholder="e.g. 15" required />
+                            </div>
+                            <span asp-validation-for="ConsultationDuration" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="d-block mb-3 fw-bold text-dark">Working Days</label>
+                    <div class="row g-2">
+                        @foreach (WorkingDays day in Enum.GetValues(typeof(WorkingDays)))
+                        {
+                            if (day == WorkingDays.None) continue;
+                            <div class="col-6 col-md-3 col-lg">
+                                <div class="form-check auth-checkbox-card">
+                                    <input class="form-check-input" type="checkbox" name="SelectedDays" value="@day" id="day_@day" @(Model?.OperatingDays.HasFlag(day) == true ? "checked" : "")>
+                                    <label class="form-check-label" for="day_@day">@day</label>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
 
@@ -130,6 +157,45 @@
     </div>
 </div>
 
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <style>
+        .auth-checkbox-card {
+            background: #f8fafc;
+            border: 1px solid #f1f3f5;
+            border-radius: 12px;
+            padding: 12px 15px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+        }
+        .auth-checkbox-card:hover {
+            border-color: #3b82f6;
+            background: #fff;
+            transform: translateY(-2px);
+            shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .auth-checkbox-card .form-check-input {
+            margin-top: 0;
+            margin-right: 12px;
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+        }
+        .auth-checkbox-card .form-check-label {
+            cursor: pointer;
+            font-weight: 600;
+            color: #475569;
+            user-select: none;
+            flex-grow: 1;
+            font-size: 0.9rem;
+        }
+        .auth-checkbox-card input:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+        .auth-checkbox-card input:checked + label {
+            color: #3b82f6;
+        }
+    </style>
 }

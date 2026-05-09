@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
+using Clinical_Management_System.Models.Enums;
+
 namespace Clinical_Management_System.Controllers
 {
 	[Authorize(Policy = Sd.Role_Doctor)]
@@ -37,6 +39,100 @@ namespace Clinical_Management_System.Controllers
 				.ToListAsync();
 
 			return View(schedules);
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> SmartGenerate()
+		{
+			var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+			if (userId == null) return Unauthorized();
+
+			var clinics = await _context.Clinics.Where(c => c.DoctorId == userId).ToListAsync();
+			if (!clinics.Any())
+			{
+				TempData["Error"] = "Please setup at least one clinic first.";
+				return RedirectToAction(nameof(Index));
+			}
+
+			int totalGenerated = 0;
+			var startDate = DateTime.Today;
+			var endDate = DateTime.Today.AddDays(7); // Default to 1 week for best practice
+
+			for (var date = startDate; date <= endDate; date = date.AddDays(1))
+			{
+				foreach (var clinic in clinics)
+				{
+					// Check if clinic works on this specific day of the week
+					bool isOpenToday = date.DayOfWeek switch
+					{
+						DayOfWeek.Saturday => clinic.OperatingDays.HasFlag(WorkingDays.Saturday),
+						DayOfWeek.Sunday => clinic.OperatingDays.HasFlag(WorkingDays.Sunday),
+						DayOfWeek.Monday => clinic.OperatingDays.HasFlag(WorkingDays.Monday),
+						DayOfWeek.Tuesday => clinic.OperatingDays.HasFlag(WorkingDays.Tuesday),
+						DayOfWeek.Wednesday => clinic.OperatingDays.HasFlag(WorkingDays.Wednesday),
+						DayOfWeek.Thursday => clinic.OperatingDays.HasFlag(WorkingDays.Thursday),
+						DayOfWeek.Friday => clinic.OperatingDays.HasFlag(WorkingDays.Friday),
+						_ => false
+					};
+
+					if (!isOpenToday) continue;
+
+					// Safeguard: Ensure duration is valid and open/close times are logical
+					if (clinic.ConsultationDuration <= 0 || clinic.CloseTime <= clinic.OpenTime)
+						continue;
+
+					var currentSlotTime = clinic.OpenTime;
+					int safetyCounter = 0; // Prevent infinite loops
+					
+					while (currentSlotTime.Add(TimeSpan.FromMinutes(clinic.ConsultationDuration)) <= clinic.CloseTime && safetyCounter < 100)
+					{
+						safetyCounter++;
+						var slotDateTime = date.Date + currentSlotTime;
+
+						// Don't generate for past times if today
+						if (slotDateTime < DateTime.Now)
+						{
+							currentSlotTime = currentSlotTime.Add(TimeSpan.FromMinutes(clinic.ConsultationDuration));
+							continue;
+						}
+
+						// Avoid adding duplicate slots
+						var exists = await _context.Schedule.AnyAsync(s => s.DoctorId == userId && s.AvailableDateTime == slotDateTime);
+						if (!exists)
+						{
+							_context.Schedule.Add(new Schedule
+							{
+								DoctorId = userId,
+								AvailableDateTime = slotDateTime,
+								Status = "Available"
+							});
+							totalGenerated++;
+						}
+
+						currentSlotTime = currentSlotTime.Add(TimeSpan.FromMinutes(clinic.ConsultationDuration));
+					}
+				}
+			}
+
+			if (totalGenerated > 0)
+			{
+				await _context.SaveChangesAsync();
+				TempData["Success"] = $"Smart Schedule: Successfully generated {totalGenerated} new slots for the next 7 days based on your clinic hours.";
+			}
+			else
+			{
+				if (clinics.Any(c => c.ConsultationDuration <= 0))
+				{
+					TempData["Error"] = "Some clinics have a consultation duration of 0. Please go to 'Clinical Management' -> 'Clinics' and update your clinic settings first.";
+				}
+				else
+				{
+					TempData["Info"] = "No new slots were needed. Your schedule is already up to date for the next 7 days.";
+				}
+			}
+
+			return RedirectToAction(nameof(Index));
 		}
 
 

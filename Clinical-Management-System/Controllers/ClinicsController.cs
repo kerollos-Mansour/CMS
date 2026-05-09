@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,6 +11,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Clinical_Management_System.Utitlity;
 using Clinical_Management_System.Repository.IRepositery;
+using Clinical_Management_System.Models.Enums;
 
 namespace Clinical_Management_System.Controllers
 {
@@ -84,6 +85,13 @@ namespace Clinical_Management_System.Controllers
 
 			}
 			clinic.DoctorId = Userid;
+			
+			// Aggregate Flags Enum from SelectedDays
+			if (clinic.SelectedDays != null && clinic.SelectedDays.Any())
+			{
+				clinic.OperatingDays = clinic.SelectedDays.Aggregate((WorkingDays)0, (current, day) => current | day);
+			}
+
 			if (ModelState.IsValid)
 			{
 				_context.Add(clinic);
@@ -107,6 +115,13 @@ namespace Clinical_Management_System.Controllers
 			{
 				return NotFound();
 			}
+
+			// Populate SelectedDays from Flags for the UI
+			clinic.SelectedDays = Enum.GetValues(typeof(WorkingDays))
+				.Cast<WorkingDays>()
+				.Where(d => d != WorkingDays.None && clinic.OperatingDays.HasFlag(d))
+				.ToList();
+
 			ViewData["DoctorId"] = new SelectList(_context.Doctors, "Id", "Id", clinic.DoctorId);
 			return View(clinic);
 		}
@@ -127,6 +142,13 @@ namespace Clinical_Management_System.Controllers
 			{
 				clinic.DoctorId = Userid;
 			}
+
+			// Aggregate Flags Enum from SelectedDays
+			if (clinic.SelectedDays != null && clinic.SelectedDays.Any())
+			{
+				clinic.OperatingDays = clinic.SelectedDays.Aggregate((WorkingDays)0, (current, day) => current | day);
+			}
+
 			if (ModelState.IsValid)
 			{
 
