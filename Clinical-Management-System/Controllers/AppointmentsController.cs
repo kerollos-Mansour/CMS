@@ -36,12 +36,22 @@ public class AppointmentsController : Controller
 				var patient = _context.Patients.Find(patientId);
 				ViewBag.PatientName = patient != null ? $"{patient.FirstName} {patient.LastName}" : "Unknown Patient";
 			}
-			return View(appointments);
+
+			var sortedAppointments = appointments
+				.OrderByDescending(a => a.Status == "Pending")
+				.ThenBy(a => a.Schedule?.AvailableDateTime ?? DateTime.MaxValue)
+				.ToList();
+
+			return View(sortedAppointments);
 		}
 		else if (User.IsInRole(Sd.Role_Patient))
 		{
 			var patientAppointments = _unitOfWork.appointmentRepository
-					.GetAll(a => a.PatientId == userId, "Doctor", "Schedule", "Clinic");
+					.GetAll(a => a.PatientId == userId, "Doctor", "Schedule", "Clinic")
+					.OrderByDescending(a => a.Status == "Pending")
+					.ThenBy(a => a.Schedule?.AvailableDateTime ?? DateTime.MaxValue)
+					.ToList();
+					
 			return View(patientAppointments);
 		}
 
@@ -209,6 +219,9 @@ public class AppointmentsController : Controller
 			.Select(s => new { s.Id, s.AvailableDateTime })
 			.ToList();
 
-		return Json(new { clinics, schedules });
+		var doctor = _context.Doctors.FirstOrDefault(d => d.Id == doctorId);
+		var fee = doctor?.ConsultationFee ?? 0;
+
+		return Json(new { clinics, schedules, fee });
 	}
 }

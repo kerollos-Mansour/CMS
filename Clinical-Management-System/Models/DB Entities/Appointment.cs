@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -23,6 +23,11 @@ namespace Clinical_Management_System.Models.DB_Entities
 		public string? CreatedBy { get; set; } = string.Empty;
 
 		public string Status { get; set; } = "Pending";
+
+		[Required]
+		[MaxLength(50)]
+		[Display(Name = "Payment Method")]
+		public string PaymentMethod { get; set; } = "Cash";
 
 		[Required]
 		public string DoctorId { get; set; } = string.Empty;

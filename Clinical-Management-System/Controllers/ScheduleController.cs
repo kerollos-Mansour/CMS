@@ -1,4 +1,4 @@
-﻿using Clinical_Management_System.Data;
+using Clinical_Management_System.Data;
 using Clinical_Management_System.Models.DB_Entities;
 using Clinical_Management_System.Utitlity;
 using Microsoft.AspNetCore.Authorization;
@@ -42,30 +42,66 @@ namespace Clinical_Management_System.Controllers
 		// GET: Schedule/Create
 		public IActionResult Create()
 		{
-			return View();
+			return View(new Clinical_Management_System.ViewModel.ScheduleCreateVM());
 		}
 
 		// POST: Schedule/Create
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-
-		public async Task<IActionResult> Create(Schedule schedule)
+		public async Task<IActionResult> Create(Clinical_Management_System.ViewModel.ScheduleCreateVM model)
 		{
 			var claimIdentity = User.Identity as ClaimsIdentity;
 			var userId = claimIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-			if (userId != null)
+			if (userId == null)
 			{
-				schedule.DoctorId = userId;
+				return Unauthorized();
 			}
 
 			if (ModelState.IsValid)
 			{
-				await _context.Schedule.AddAsync(schedule);
-				await _context.SaveChangesAsync();
+				if (model.EndTime <= model.StartTime)
+				{
+					ModelState.AddModelError("EndTime", "End Time must be after Start Time.");
+					return View(model);
+				}
+
+				var currentSlotTime = model.StartTime;
+				var generatedSlots = new List<Schedule>();
+
+				while (currentSlotTime.Add(TimeSpan.FromMinutes(model.DurationMinutes)) <= model.EndTime)
+				{
+					var slotDateTime = model.Date.Date + currentSlotTime;
+					
+					// Avoid adding duplicate slots
+					var exists = await _context.Schedule.AnyAsync(s => s.DoctorId == userId && s.AvailableDateTime == slotDateTime);
+					if (!exists)
+					{
+						generatedSlots.Add(new Schedule
+						{
+							DoctorId = userId,
+							AvailableDateTime = slotDateTime,
+							Status = "Available"
+						});
+					}
+
+					currentSlotTime = currentSlotTime.Add(TimeSpan.FromMinutes(model.DurationMinutes));
+				}
+
+				if (generatedSlots.Any())
+				{
+					await _context.Schedule.AddRangeAsync(generatedSlots);
+					await _context.SaveChangesAsync();
+					TempData["Success"] = $"Successfully created {generatedSlots.Count} new available slots.";
+				}
+				else
+				{
+					TempData["Warning"] = "No slots were created. They might already exist for this time period.";
+				}
+
 				return RedirectToAction(nameof(Index));
 			}
-			return View(schedule);
+			return View(model);
 		}
 
 		// GET: Schedule/Edit/5

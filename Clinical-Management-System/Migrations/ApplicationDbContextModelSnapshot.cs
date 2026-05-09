@@ -64,6 +64,11 @@ namespace Clinical_Management_System.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -209,6 +214,7 @@ namespace Clinical_Management_System.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("PrescriptionId")
+                        .IsRequired()
                         .HasColumnType("int");
 
                     b.Property<int>("Repeat")
@@ -230,7 +236,7 @@ namespace Clinical_Management_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PrescriptionId"));
 
-                    b.Property<int?>("AppointmentId")
+                    b.Property<int>("AppointmentId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("DateTime")
@@ -551,6 +557,9 @@ namespace Clinical_Management_System.Migrations
                 {
                     b.HasBaseType("Clinical_Management_System.Models.ApplicationUser");
 
+                    b.Property<decimal>("ConsultationFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("SpecializationId")
                         .HasColumnType("int");
 
@@ -657,7 +666,8 @@ namespace Clinical_Management_System.Migrations
                     b.HasOne("Clinical_Management_System.Models.DB_Entities.Prescription", "Prescription")
                         .WithMany("Medicines")
                         .HasForeignKey("PrescriptionId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Prescription");
                 });
@@ -667,7 +677,8 @@ namespace Clinical_Management_System.Migrations
                     b.HasOne("Clinical_Management_System.Models.DB_Entities.Appointment", "Appointment")
                         .WithMany("Prescriptions")
                         .HasForeignKey("AppointmentId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Appointment");
                 });

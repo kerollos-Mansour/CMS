@@ -59,6 +59,9 @@ namespace Clinical_Management_System.Controllers
                 ViewBag.ChartLabels = chartLabels;
                 ViewBag.ChartData = chartData;
 
+                var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == userId);
+                ViewBag.CurrentFee = doctor?.ConsultationFee ?? 0;
+
                 return View("DoctorDashboard", todayAppointments.Take(5).ToList());
             }
             else if (User.IsInRole(Sd.Role_Patient))
@@ -86,6 +89,23 @@ namespace Clinical_Management_System.Controllers
             }
 
             return RedirectToAction("Index", "Home");
+        }
+
+        [HttpPost]
+        [Authorize(Roles = Sd.Role_Doctor)]
+        public async Task<IActionResult> UpdateFee(decimal newFee)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == userId);
+            
+            if (doctor != null)
+            {
+                doctor.ConsultationFee = newFee >= 0 ? newFee : 0;
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Consultation fee updated successfully!";
+            }
+            
+            return RedirectToAction("Index");
         }
     }
 }
