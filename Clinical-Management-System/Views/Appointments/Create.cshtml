@@ -105,8 +105,20 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <!-- Select2 Resources -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
     <script type="text/javascript">
     $(document).ready(function () {
+        // Initialize Select2 with Bootstrap 5 Theme
+        $('.form-select').select2({
+            theme: "bootstrap-5",
+            width: '100%'
+            // Removed dropdownParent to avoid clipping by overflow:hidden containers
+        });
+
         function loadClinicsAndSchedules() {
             var doctorId = $('#DoctorId').val();
             var selectedClinicId = '@Model?.ClinicId';
@@ -131,20 +143,70 @@
                             var selected = (schedule.id == selectedScheduleId) ? ' selected' : '';
                             $('#ScheduleId').append('<option value="' + schedule.id + '"' + selected + '>' + formattedDate + '</option>');
                         });
+                        
+                        // Re-trigger Select2 update
+                        $('#ClinicId').trigger('change.select2');
+                        $('#ScheduleId').trigger('change.select2');
                     }
                 });
             }
         }
 
-        $('#DoctorId').change(function () {
+        $('#DoctorId').on('change', function () {
             loadClinicsAndSchedules();
         });
 
-        // Trigger on load if doctor is already selected
         if ($('#DoctorId').val()) {
             loadClinicsAndSchedules();
         }
     });
     </script>
+    <style>
+        /* Custom Select2 Overrides to match Auth Card */
+        .select2-container--bootstrap-5 .select2-selection {
+            background-color: #f8f9fa !important;
+            border: 1px solid #f1f3f5 !important;
+            border-radius: 0.5rem !important;
+            min-height: 45px !important;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection,
+        .select2-container--bootstrap-5.select2-container--open .select2-selection {
+            background-color: #fff !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.1) !important;
+        }
+
+        .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+            color: #495057 !important;
+            padding-left: 0.75rem !important;
+        }
+
+        .select2-container--bootstrap-5 .select2-dropdown {
+            border: none !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            z-index: 1060;
+        }
+
+        .select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+            background-color: #3b82f6 !important;
+        }
+
+        .select2-search__field {
+            border: 1px solid #dee2e6 !important;
+            border-radius: 8px !important;
+            padding: 8px 12px !important;
+            margin-top: 5px !important;
+        }
+
+        .select2-results__options {
+            max-height: 300px;
+        }
+    </style>
 }
 

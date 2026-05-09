@@ -86,11 +86,13 @@ public class AppointmentsController : Controller
 		var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 		var takenSchedules = _context.Appointments.Select(a => a.ScheduleId).ToList();
 
-		ViewData["DoctorList"] = _context.Doctors.Select(c => new SelectListItem
-		{
-			Value = c.Id,
-			Text = $"{c.FirstName} {c.LastName}"
-		});
+		ViewData["DoctorList"] = _context.Doctors
+			.Include(d => d.Specialization)
+			.Select(c => new SelectListItem
+			{
+				Value = c.Id,
+				Text = $"{c.FirstName} {c.LastName} ({c.Specialization.SpecializationName})"
+			}).ToList();
 
 		return View();
 	}
