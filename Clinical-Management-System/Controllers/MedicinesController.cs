@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,18 +22,17 @@ namespace Clinical_Management_System.Controllers
 
 		// GET: Medicines
 		public async Task<IActionResult> Index()
-
 		{
-			var claimsIdentity = User.Identity as ClaimsIdentity;
-			var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var applicationDbContext = _context.Medicines
-        .Include(m => m.Prescription)
-        .ThenInclude(p => p.Appointment) // Ensure Appointment is included
-        .Where(m => m.Prescription.Appointment.DoctorId == userId || m.Prescription.Appointment.PatientId == userId);
-            return View(await applicationDbContext.ToListAsync());
-            
-        }
+			var applicationDbContext = _context.Medicines
+				.Include(m => m.Prescription)
+					.ThenInclude(p => p.Appointment)
+				.Where(m => m.Prescription != null && m.Prescription.Appointment != null &&
+						   (m.Prescription.Appointment.DoctorId == userId || m.Prescription.Appointment.PatientId == userId));
+			
+			return View(await applicationDbContext.ToListAsync());
+		}
 		// GET: Medicines/Details/5
 		public async Task<IActionResult> Details(int? id)
 		{
@@ -54,11 +53,27 @@ namespace Clinical_Management_System.Controllers
 		}
 
 		// GET: Medicines/Create
-		public IActionResult Create()
+		public IActionResult Create(int? prescriptionId)
 		{
-			ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions, "PrescriptionId", "DiagnosisName");
+			var prescriptions = _context.Prescriptions
+				.Include(p => p.Appointment)
+				.ThenInclude(a => a.Patient)
+				.Select(p => new
+				{
+					p.PrescriptionId,
+					DisplayName = $"{p.Appointment.Patient.FirstName} {p.Appointment.Patient.LastName} - {p.DiagnosisName} ({p.DateTime:dd/MM})"
+				})
+				.ToList();
+
+			ViewData["PrescriptionId"] = new SelectList(prescriptions, "PrescriptionId", "DisplayName", prescriptionId);
+			if (prescriptionId.HasValue)
+			{
+				ViewBag.IsDirectAdd = true;
+				ViewBag.SelectedPrescriptionId = prescriptionId.Value;
+			}
 			return View();
 		}
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Create([Bind("MedicineId,MedicineName,Dose,Duration,Repeat,PrescriptionId")] Medicine medicine)
@@ -67,9 +82,25 @@ namespace Clinical_Management_System.Controllers
 			{
 				_context.Add(medicine);
 				await _context.SaveChangesAsync();
+				
+				if (medicine.PrescriptionId.HasValue)
+				{
+					return RedirectToAction("Details", "Prescriptions", new { id = medicine.PrescriptionId });
+				}
 				return RedirectToAction(nameof(Index));
 			}
-			ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions, "PrescriptionId", "DiagnosisName", medicine.PrescriptionId);
+
+			var prescriptions = _context.Prescriptions
+				.Include(p => p.Appointment)
+				.ThenInclude(a => a.Patient)
+				.Select(p => new
+				{
+					p.PrescriptionId,
+					DisplayName = $"{p.Appointment.Patient.FirstName} {p.Appointment.Patient.LastName} - {p.DiagnosisName} ({p.DateTime:dd/MM})"
+				})
+				.ToList();
+
+			ViewData["PrescriptionId"] = new SelectList(prescriptions, "PrescriptionId", "DisplayName", medicine.PrescriptionId);
 			return View(medicine);
 		}
 
@@ -86,7 +117,17 @@ namespace Clinical_Management_System.Controllers
 			{
 				return NotFound();
 			}
-			ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions, "PrescriptionId", "DiagnosisName", medicine.PrescriptionId);
+			var prescriptionsList = _context.Prescriptions
+				.Include(p => p.Appointment)
+				.ThenInclude(a => a.Patient)
+				.Select(p => new
+				{
+					p.PrescriptionId,
+					DisplayName = $"{p.Appointment.Patient.FirstName} {p.Appointment.Patient.LastName} - {p.DiagnosisName} ({p.DateTime:dd/MM})"
+				})
+				.ToList();
+
+			ViewData["PrescriptionId"] = new SelectList(prescriptionsList, "PrescriptionId", "DisplayName", medicine.PrescriptionId);
 			return View(medicine);
 		}
 
@@ -106,6 +147,11 @@ namespace Clinical_Management_System.Controllers
 				{
 					_context.Update(medicine);
 					await _context.SaveChangesAsync();
+
+					if (medicine.PrescriptionId.HasValue)
+					{
+						return RedirectToAction("Details", "Prescriptions", new { id = medicine.PrescriptionId });
+					}
 				}
 				catch (DbUpdateConcurrencyException)
 				{

@@ -1,255 +1,129 @@
-﻿@model Clinical_Management_System.Models.DB_Entities.Document
+@model Clinical_Management_System.Models.DB_Entities.Document
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Medical Document Details";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>Document</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Image)
-        </dt>
-        <dd class="col-sm-10">
-            <img src="@Url.Content($"~/images/document/{Model.Image}")" alt="Document Image" class="img-fluid" />
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Patient)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Patient.FirstName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Prescription)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Prescription.DiagnosisName)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.DocumentId" style=" background: #1f4f5b;
-            color: #fff;
-            font-size: 12px;
-            padding: 10px 45px;
-            border: 1px transparent;
-            border-radius: 8px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            width:1000px;
-            margin-top: 100px;
-            margin-left: 20px;
-            cursor: pointer;">Edit</a> |
-
-</div>
-<div>
-
-    <div class="toggle-container">
-        <div class="toggle">
-
-            <div class="toggle-panel toggle-right">
-                <img src="/assets/logo3.png" alt="Company Logo" id="ilupal" style="width: 150px; height: auto;">
-                <a asp-action="Index">
-                    <button type="submit">Back to List </button>
+<div class="container py-5 animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Archive
+            </a>
+            <h2 class="fw-bold mb-1 display-5">Document <span class="text-gradient">Preview</span></h2>
+            <p class="text-muted fs-5">Secure viewing of patient medical records and reports.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/@Model.Image" target="_blank" class="btn btn-light rounded-pill px-4 border">
+                <i class="bi bi-box-arrow-up-right me-2"></i> Open Full Size
+            </a>
+            @if (User.IsInRole(Sd.Role_Patient))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.DocumentId" class="btn btn-primary rounded-pill px-4 shadow">
+                    <i class="bi bi-pencil me-2"></i> Update Info
                 </a>
+            }
+        </div>
+    </div>
 
+    <div class="glass-card p-4 p-md-5 mb-5 shadow-lg">
+        <div class="row g-5">
+            <!-- Left Side: Metadata -->
+            <div class="col-lg-4 border-end border-light">
+                <div class="text-center mb-5">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-4 d-inline-block mb-3">
+                        <i class="bi bi-file-earmark-medical fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">Medical Record</h4>
+                    <p class="text-muted small text-uppercase ls-2">ID: #DOC-@Model.DocumentId.ToString("D5")</p>
+                </div>
 
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Upload Date</label>
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3">
+                        <i class="bi bi-calendar-event me-3 text-primary"></i>
+                        <span class="fw-medium text-dark">@Model.CreatedDate.ToString("MMMM dd, yyyy")</span>
+                    </div>
+                </div>
 
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Patient Owner</label>
+                    <div class="d-flex align-items-center bg-light p-3 rounded-3">
+                        <i class="bi bi-person-circle me-3 text-primary"></i>
+                        <span class="fw-medium text-dark">@Model.Patient?.FirstName @Model.Patient?.LastName</span>
+                    </div>
+                </div>
+
+                @if (Model.Prescription != null)
+                {
+                    <div class="mb-4">
+                        <label class="text-muted small text-uppercase ls-1 fw-bold mb-2 d-block">Linked Diagnosis</label>
+                        <div class="d-flex align-items-center bg-info bg-opacity-10 p-3 rounded-3 border border-info border-opacity-25">
+                            <i class="bi bi-clipboard2-pulse me-3 text-info"></i>
+                            <span class="fw-bold text-info">@Model.Prescription.DiagnosisName</span>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <a asp-controller="Prescriptions" asp-action="Details" asp-route-id="@Model.PrescriptionId" class="small text-decoration-none">
+                                <i class="bi bi-eye me-1"></i> View Prescription
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Right Side: Document Preview -->
+            <div class="col-lg-8">
+                <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Document Content</h5>
+                
+                <div class="document-viewer bg-dark rounded-4 overflow-hidden position-relative shadow-inner" style="min-height: 500px; background: #1a1a1a;">
+                    <div class="viewer-header p-2 bg-black bg-opacity-50 d-flex justify-content-between align-items-center">
+                        <span class="text-white-50 small ms-2"><i class="bi bi-image me-1"></i> Medical_Report_@Model.DocumentId</span>
+                        <div class="viewer-actions">
+                            <button class="btn btn-sm btn-dark rounded-pill border-0" onclick="zoomImage(1.2)"><i class="bi bi-zoom-in"></i></button>
+                            <button class="btn btn-sm btn-dark rounded-pill border-0" onclick="zoomImage(0.8)"><i class="bi bi-zoom-out"></i></button>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center p-4" style="height: calc(100% - 40px);">
+                        <img src="/@Model.Image" id="docPreview" class="img-fluid rounded shadow transition-all" style="max-height: 700px; object-fit: contain;" alt="Medical Document" />
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-3 bg-light rounded-3 border border-dashed text-center">
+                    <p class="mb-0 text-muted small">
+                        <i class="bi bi-shield-check me-1 text-success"></i> 
+                        This document is part of a secure medical record. Unauthorized sharing is prohibited.
+                    </p>
+                </div>
             </div>
         </div>
     </div>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Montserrat', sans-serif;
-        }
-
-
-
-        .container {
-            background-color: #fff;
-            border-radius: 30px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
-            position: relative;
-            overflow: hidden;
-            width: 1000px;
-            max-width: 100%;
-            min-height: 480px;
-            margin-top: 50px;
-        }
-
-            .container h1 {
-                margin: 20px 10px;
-            }
-
-            .container p {
-                font-size: 14px;
-                line-height: 20px;
-                letter-spacing: 0.3px;
-                margin: 10px 0;
-            }
-
-            .container span {
-                font-size: 12px;
-            }
-
-            .container a {
-                color: #333;
-                font-size: 13px;
-                text-decoration: none;
-            }
-
-            .container button {
-                background: #aca1bf;
-                color: #fff;
-                font-size: 12px;
-                padding: 10px 45px;
-                border: 1px transparent;
-                border-radius: 8px;
-                font-weight: 600;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-                margin-top: 30px;
-                margin-left: 30px;
-                cursor: pointer;
-            }
-
-
-                .container button:hover {
-                    background-color: transparent;
-                    border-color: #aca1bf;
-                    color: #0e0e15;
-                }
-
-                .container button.hidden {
-                    background-color: transparent;
-                    border-color: #aca1bf;
-                }
-
-            .container form {
-            }
-
-            .container input {
-                background-color: #eee;
-                border: none;
-                margin: 8px 0;
-                padding: 10px 15px;
-                font-size: 13px;
-                border-radius: 8px;
-                width: 450px;
-                outline: none;
-            }
-
-
-            .container select {
-                background-color: #eee;
-                border: none;
-                margin: 8px 0;
-                padding: 10px 15px;
-                font-size: 13px;
-                border-radius: 8px;
-                width: 450px;
-                outline: none;
-            }
-
-        .form-container {
-            position: absolute;
-            top: 0;
-            height: 100%;
-            transition: all 0.6s ease-in-out;
-        }
-
-        .Next {
-            left: 0;
-            width: 50%;
-            opacity: 0;
-            z-index: 1;
-        }
-
-        .container.active .Next {
-            transform: translateX(100%);
-            opacity: 1;
-            z-index: 5;
-            animation: move 0.6s;
-        }
-
-
-
-
-
-        .toggle-container {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 50%;
-            height: 100%;
-            overflow: hidden;
-            transition: all 0.6s ease-in-out;
-            border-radius: 150px 0 0 100px;
-            z-index: 1000;
-        }
-
-        .container.active .toggle-container {
-            transform: translateX(-100%);
-            border-radius: 0 150px 100px 0;
-        }
-
-        .toggle {
-            background-color: #c4dc84;
-            height: 100%;
-            background: linear-gradient(to right, #4f757e, #2d5763);
-            color: #fff;
-            position: relative;
-            left: -100%;
-            height: 100%;
-            width: 200%;
-            transform: translateX(0);
-            transition: all 0.6s ease-in-out;
-        }
-
-        .container.active .toggle {
-            transform: translateX(50%);
-        }
-
-        .toggle-panel {
-            position: absolute;
-            width: 50%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            padding: 0 30px;
-            text-align: center;
-            top: 0;
-            transform: translateX(0);
-            transition: all 0.6s ease-in-out;
-        }
-
-
-
-        .toggle-right {
-            right: 0;
-            transform: translateX(0);
-        }
-
-        .container.active .toggle-right {
-            transform: translateX(200%);
-        }
-
-        }
-    </style>
-
 </div>
+
+<style>
+    .shadow-inner {
+        box-shadow: inset 0 2px 15px rgba(0,0,0,0.5);
+    }
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+    .document-viewer:hover .viewer-header {
+        opacity: 1;
+    }
+    .viewer-header {
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+        z-index: 5;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let currentZoom = 1;
+        function zoomImage(factor) {
+            currentZoom *= factor;
+            if (currentZoom < 0.5) currentZoom = 0.5;
+            if (currentZoom > 3) currentZoom = 3;
+            document.getElementById('docPreview').style.transform = `scale(${currentZoom})`;
+        }
+    </script>
+}

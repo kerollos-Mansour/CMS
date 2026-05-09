@@ -17,7 +17,25 @@
 
             <form asp-action="Create" enctype="multipart/form-data" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
-                <input type="hidden" asp-for="PatientId" value="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" />
+                @if (User.IsInRole(Sd.Role_Patient))
+                {
+                    <input type="hidden" asp-for="PatientId" value="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" />
+                }
+                else if (User.IsInRole(Sd.Role_Doctor))
+                {
+                    <div class="col-md-12 mb-3">
+                        <div class="auth-input-group">
+                            <label asp-for="PatientId">Target Patient</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-light rounded-start-3"><i class="bi bi-person-badge text-primary"></i></span>
+                                <select asp-for="PatientId" class="form-select rounded-end-3 py-2 border-light bg-light shadow-none" asp-items="ViewBag.PatientId" required>
+                                    <option value="">-- Select Patient --</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="PatientId" class="text-danger small"></span>
+                        </div>
+                    </div>
+                }
 
                 <div class="row g-3">
                     <div class="col-md-12">
@@ -47,7 +65,7 @@
                             <div class="upload-area p-4 border-2 border-dashed rounded-4 text-center bg-light border-primary bg-opacity-10">
                                 <i class="bi bi-cloud-arrow-up fs-1 text-primary mb-2"></i>
                                 <p class="small text-muted mb-3">Drag and drop your file here or click to browse</p>
-                                <input type="file" name="file" class="form-control form-control-sm border-0 bg-transparent" required />
+                                <input type="file" name="files" class="form-control form-control-sm border-0 bg-transparent" multiple required />
                                 <span class="text-xs text-muted d-block mt-2">Supports JPG, PNG, PDF (Max 5MB)</span>
                             </div>
                         </div>

@@ -1,160 +1,126 @@
-﻿@model Clinical_Management_System.Models.DB_Entities.Document
+@model Clinical_Management_System.Models.DB_Entities.Document
 
 @{
     ViewData["Title"] = "Edit Document";
 }
 
-<h1>Edit Document</h1>
+<div class="auth-wrapper animate-fade-in">
+    <div class="auth-card" style="max-width: 1100px;">
+        <div class="auth-form-side" style="padding: 3rem;">
+            <div class="mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Archive
+                </a>
+                <h2 class="fw-bold mb-2">Update <span class="text-gradient">Document Info</span></h2>
+                <p class="text-muted">Modify the details of your medical record. Only the metadata and the file itself can be changed.</p>
+            </div>
 
-    <div class="row">
-        <div class="col-md-6">
-            <form asp-action="Edit" method="post" enctype="multipart/form-data">
-                @Html.AntiForgeryToken()
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <form asp-action="Edit" enctype="multipart/form-data" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
                 <input type="hidden" asp-for="DocumentId" />
+                <input type="hidden" asp-for="PatientId" />
 
-                <div class="form-group">
-                    <label asp-for="CreatedDate" class="control-label"></label>
-                    <input asp-for="CreatedDate" class="form-control rounded-input" />
-                    <span asp-validation-for="CreatedDate" class="text-danger"></span>
-                </div>
-
-                <div class="form-group">
-                    <label>Current Image</label>
-                    <div class="mb-2">
-                        <img id="currentImage" src="@Url.Content(Model.Image)" alt="Current Document Image" class="rounded-image" />
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="PrescriptionId">Associated Prescription</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-light rounded-start-3"><i class="bi bi-prescription text-primary"></i></span>
+                                <select asp-for="PrescriptionId" class="form-select rounded-end-3 py-2 border-light bg-light shadow-none" asp-items="ViewBag.PrescriptionId">
+                                    <option value="">-- No Prescription --</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="PrescriptionId" class="text-danger small"></span>
+                        </div>
                     </div>
-                    <label asp-for="Image" class="control-label">Upload New Image</label>
-                    <input type="file" name="file" class="form-control rounded-input" onchange="previewImage(event)" accept="image/*" />
-                    <span asp-validation-for="Image" class="text-danger"></span>
+
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="CreatedDate">Document Date</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-light rounded-start-3"><i class="bi bi-calendar-event text-primary"></i></span>
+                                <input asp-for="CreatedDate" class="form-control rounded-end-3 py-2 border-light bg-light shadow-none" type="date" required />
+                            </div>
+                            <span asp-validation-for="CreatedDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="auth-input-group">
+                            <label>File Update (Leave empty to keep current file)</label>
+                            <div class="row g-3">
+                                <div class="col-sm-4">
+                                    <div class="current-file-preview p-2 border rounded-4 bg-light text-center">
+                                        <p class="x-small fw-bold text-muted mb-2">Current File</p>
+                                        <img src="/@Model.Image" id="currentImage" class="img-fluid rounded-3 shadow-sm" style="max-height: 120px; object-fit: contain;" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="upload-area p-4 border-2 border-dashed rounded-4 text-center bg-light border-primary bg-opacity-10 h-100 d-flex flex-column justify-content-center align-items-center">
+                                        <i class="bi bi-cloud-arrow-up text-primary mb-1"></i>
+                                        <p class="x-small text-muted mb-2">Choose a new file to replace</p>
+                                        <input type="file" name="file" class="form-control form-control-sm border-0 bg-transparent" onchange="previewImage(event)" accept="image/*" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <input type="hidden" asp-for="PatientId" value="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value" />
-
-                <div class="form-group">
-                    <label asp-for="PrescriptionId" class="control-label"></label>
-                    <select asp-for="PrescriptionId" class="form-control rounded-input" asp-items="ViewBag.PrescriptionId"></select>
-                    <span asp-validation-for="PrescriptionId" class="text-danger"></span>
-                </div>
-
-                <div class="form-group">
-                    <input type="submit" value="Save" class="btn btn-primary custom-btn" />
+                <div class="d-grid gap-2 mt-5">
+                    <button type="submit" class="btn btn-primary py-3 rounded-pill shadow-sm fw-bold">
+                        <i class="bi bi-save me-2"></i> Save Changes
+                    </button>
+                    <a asp-action="Index" class="btn btn-light py-2 rounded-pill border-0 text-muted">
+                        Cancel
+                    </a>
                 </div>
             </form>
         </div>
-        <div class="col-md-6 toggle-container">
-            <div class="toggle-panel toggle-right">
-                <img src="/assets/Medical lab blood test from sample tube in human hand.jpg" alt="Company Logo" class="rounded-image" />
-                <a asp-action="Index">
-                    <button type="button" class="btn custom-btn">Back to List</button>
-                </a>
+
+        <div class="auth-image-side d-none d-lg-flex" style="background: linear-gradient(135deg, #1a3a42 0%, #0d1a1e 100%);">
+            <div class="text-center text-white p-5">
+                <div class="bg-white bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+                    <i class="bi bi-pencil-square fs-1 text-info"></i>
+                </div>
+                <h4 class="fw-bold">Record Updates</h4>
+                <p class="opacity-75 small">You can update the associated diagnosis or upload a better quality image for your medical records at any time.</p>
+                
+                <div class="mt-5 p-3 bg-white bg-opacity-10 rounded-4 text-start">
+                    <p class="small mb-0"><i class="bi bi-info-circle me-2 text-info"></i> <strong>Note:</strong> Replacing the image will delete the previous file from our servers permanently.</p>
+                </div>
             </div>
         </div>
     </div>
-
-<script>
-    function previewImage(event) {
-        const image = document.getElementById('currentImage');
-        image.src = URL.createObjectURL(event.target.files[0]);
-        image.onload = () => URL.revokeObjectURL(image.src); // Free memory
-    }
-</script>
-
-<script>
-    function previewImage(event) {
-        var output = document.getElementById('currentImage');
-        output.src = URL.createObjectURL(event.target.files[0]);
-        output.onload = function () {
-            URL.revokeObjectURL(output.src);
-        }
-    }
-</script>
-
+</div>
 
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Montserrat', sans-serif;
+    .upload-area {
+        transition: all 0.3s ease;
+        border-style: dashed !important;
     }
-
-    .container {
-        background-color: #fff;
-        border-radius: 30px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
-        padding: 40px;
-        margin-top: 50px;
+    .upload-area:hover {
+        background-color: rgba(13, 110, 253, 0.05) !important;
     }
-
-    .form-group label {
-        font-weight: bold;
-        color: #1f4f5b;
+    .current-file-preview {
+        border-color: rgba(0,0,0,0.05) !important;
     }
-
-    .rounded-input {
-        background-color: #eee;
-        border: none;
-        margin: 8px 0;
-        padding: 10px 15px;
-        font-size: 13px;
-        border-radius: 8px;
-        outline: none;
-        width: 100%;
-    }
-
-    .rounded-image {
-        width: 150px;
-        height: auto;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .custom-btn {
-        background: linear-gradient(to right, #4f757e, #2d5763);
-        color: #fff;
-        font-size: 12px;
-        padding: 10px 45px;
-        border: 1px transparent;
-        border-radius: 8px;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        transition: background 0.3s ease;
-    }
-
-        .custom-btn:hover {
-            background: #014d4e;
-        }
-
-    .toggle-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-        margin-top: 20px;
-    }
-
-    .toggle-panel {
-        background: linear-gradient(to right, #4f757e, #2d5763);
-        border-radius: 20px;
-        padding: 30px;
-        color: #fff;
-        text-align: center;
-        width: 100%;
-        max-width: 300px;
+    .x-small {
+        font-size: 0.75rem;
     }
 </style>
 
-<script>
-    function previewImage(event) {
-        const currentImage = document.getElementById('currentImage');
-        currentImage.src = URL.createObjectURL(event.target.files[0]);
-    }
-</script>
-
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(event) {
+            const output = document.getElementById('currentImage');
+            if(event.target.files && event.target.files[0]) {
+                output.src = URL.createObjectURL(event.target.files[0]);
+                output.onload = function () {
+                    URL.revokeObjectURL(output.src);
+                }
+            }
+        }
+    </script>
 }

@@ -23,10 +23,16 @@ namespace Clinical_Management_System.Controllers
 
 		public async Task<IActionResult> Index()
 		{
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
-            var applicationDbContext = _context.Prescriptions.Where(P => P.Appointment.PatientId == userId || P.Appointment.DoctorId == userId).Include(p => p.Appointment).ThenInclude(d=>d.Doctor);
-            return View(await applicationDbContext.ToListAsync());
-        }
+			var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+			
+			var prescriptions = _context.Prescriptions
+				.Include(p => p.Appointment)
+					.ThenInclude(d => d.Doctor)
+				.Where(p => p.Appointment != null && 
+						   (p.Appointment.PatientId == userId || p.Appointment.DoctorId == userId));
+			
+			return View(await prescriptions.ToListAsync());
+		}
 
 		public async Task<IActionResult> Details(int? id)
 		{
@@ -97,7 +103,7 @@ namespace Clinical_Management_System.Controllers
 
 				_context.Add(prescription);
 				await _context.SaveChangesAsync();
-				return RedirectToAction(nameof(Index));
+				return RedirectToAction(nameof(Details), new { id = prescription.PrescriptionId });
 			}
 
 			var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

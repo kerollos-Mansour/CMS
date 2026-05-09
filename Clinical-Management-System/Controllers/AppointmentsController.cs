@@ -20,15 +20,23 @@ public class AppointmentsController : Controller
 		_context = context;
 	}
 
-	public IActionResult Index()
+	public IActionResult Index(string? patientId)
 	{
-		var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+		var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
 		if (User.IsInRole(Sd.Role_Doctor))
 		{
-			var doctorAppointments = _unitOfWork.appointmentRepository
+			var appointments = _unitOfWork.appointmentRepository
 				.GetAll(a => a.DoctorId == userId, "Patient", "Schedule", "Clinic");
-			return View(doctorAppointments);
+
+			if (!string.IsNullOrEmpty(patientId))
+			{
+				appointments = appointments.Where(a => a.PatientId == patientId);
+				ViewBag.IsFiltered = true;
+				var patient = _context.Patients.Find(patientId);
+				ViewBag.PatientName = patient != null ? $"{patient.FirstName} {patient.LastName}" : "Unknown Patient";
+			}
+			return View(appointments);
 		}
 		else if (User.IsInRole(Sd.Role_Patient))
 		{

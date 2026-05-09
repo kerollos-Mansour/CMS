@@ -71,44 +71,84 @@ namespace Clinical_Management_System.Controllers
         }
 
         // GET: Documents/Create
-        [Authorize(Policy = Sd.Role_Patient)]
-        public IActionResult Create()
+        public IActionResult Create(string? patientId)
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions.Where(c => c.Appointment.PatientId == userId), "PrescriptionId", "DiagnosisName");
+            
+            if (User.IsInRole(Sd.Role_Doctor))
+            {
+                // Doctors can see prescriptions for the specific patient or all their patients
+                var prescriptionsQuery = _context.Prescriptions.Include(p => p.Appointment).AsQueryable();
+                if (!string.IsNullOrEmpty(patientId))
+                {
+                    prescriptionsQuery = prescriptionsQuery.Where(p => p.Appointment.PatientId == patientId);
+                    ViewBag.SelectedPatientId = patientId;
+                }
+                else
+                {
+                    prescriptionsQuery = prescriptionsQuery.Where(p => p.Appointment.DoctorId == userId);
+                }
+
+                ViewData["PrescriptionId"] = new SelectList(prescriptionsQuery.Select(p => new { 
+                    p.PrescriptionId, 
+                    Text = $"{p.Appointment.Patient.FirstName} {p.Appointment.Patient.LastName} - {p.DiagnosisName}" 
+                }), "PrescriptionId", "Text");
+                
+                ViewData["PatientId"] = new SelectList(_context.Patients.Select(p => new { p.Id, Name = $"{p.FirstName} {p.LastName}" }), "Id", "Name", patientId);
+            }
+            else
+            {
+                ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions.Where(c => c.Appointment.PatientId == userId), "PrescriptionId", "DiagnosisName");
+            }
+            
             return View();
         }
 
         // POST: Documents/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Policy = Sd.Role_Patient)]
-        public async Task<IActionResult> Create(Document document, IFormFile file)
+        public async Task<IActionResult> Create(Document document, List<IFormFile> files)
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrEmpty(userId))
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            
+            if (User.IsInRole(Sd.Role_Patient))
             {
-                return NotFound("User ID not found");
+                document.PatientId = currentUserId;
+                ModelState.Remove("PatientId");
             }
-            document.PatientId = userId;
 
             if (!ModelState.IsValid)
             {
                 return await HandleInvalidModel(document);
             }
 
+            if (files == null || !files.Any())
+            {
+                ModelState.AddModelError("", "Please select at least one file to upload.");
+                return await HandleInvalidModel(document);
+            }
+
             try
             {
-                // Save the file and update the document image path
-                await SaveDocumentAsync(document, file);
-                _context.Add(document);
+                foreach (var file in files)
+                {
+                    var newDoc = new Document
+                    {
+                        CreatedDate = document.CreatedDate,
+                        PatientId = document.PatientId,
+                        PrescriptionId = document.PrescriptionId
+                    };
+                    
+                    await SaveDocumentAsync(newDoc, file);
+                    _context.Add(newDoc);
+                }
+                
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                ModelState.AddModelError(string.Empty, "An error occurred while saving the document.");
+                ModelState.AddModelError(string.Empty, "An error occurred while saving the documents.");
             }
 
             return await HandleInvalidModel(document);
@@ -202,7 +242,23 @@ namespace Clinical_Management_System.Controllers
 
         private async Task<IActionResult> HandleInvalidModel(Document document)
         {
-            ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions, "PrescriptionId", "DiagnosisName", document.PrescriptionId);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (User.IsInRole(Sd.Role_Doctor))
+            {
+                var prescriptionsQuery = _context.Prescriptions.Include(p => p.Appointment)
+                    .Where(p => p.Appointment.DoctorId == userId);
+                
+                ViewData["PrescriptionId"] = new SelectList(prescriptionsQuery.Select(p => new { 
+                    p.PrescriptionId, 
+                    Text = $"{p.Appointment.Patient.FirstName} {p.Appointment.Patient.LastName} - {p.DiagnosisName}" 
+                }), "PrescriptionId", "Text", document.PrescriptionId);
+                
+                ViewData["PatientId"] = new SelectList(_context.Patients.Select(p => new { p.Id, Name = $"{p.FirstName} {p.LastName}" }), "Id", "Name", document.PatientId);
+            }
+            else
+            {
+                ViewData["PrescriptionId"] = new SelectList(_context.Prescriptions.Where(c => c.Appointment.PatientId == userId), "PrescriptionId", "DiagnosisName", document.PrescriptionId);
+            }
             return View(document);
         }
 

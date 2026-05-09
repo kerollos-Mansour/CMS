@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -21,6 +21,7 @@ namespace Clinical_Management_System.Models.DB_Entities
         public string Duration { get; set; } = string.Empty;
 		[Required]
         public int Repeat { get; set; }
+		[Required(ErrorMessage = "Please select a prescription")]
         public int? PrescriptionId { get; set; }
 		[ValidateNever]
 		public Prescription Prescription { get; set; } = default!;
