@@ -54,7 +54,7 @@ public class AppointmentsController : Controller
 			var patientAppointments = _unitOfWork.appointmentRepository
 					.GetAll(a => a.PatientId == userId && a.Schedule.AvailableDateTime >= DateTime.Now, "Doctor", "Schedule", "Clinic", "Prescriptions")
 					.OrderByDescending(a => a.Status == "Pending")
-					.ThenBy(a => a.Schedule?.AvailableDateTime ?? DateTime.MaxValue)
+					.ThenBy(a => a.Schedule.AvailableDateTime)
 					.ToList();
 					
 			return View(patientAppointments);

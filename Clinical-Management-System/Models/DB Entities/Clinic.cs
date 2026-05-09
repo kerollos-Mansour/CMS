@@ -31,6 +31,11 @@ namespace Clinical_Management_System.Models.DB_Entities
         [Display(Name = "Consultation Fee")]
         public decimal ConsultationFee { get; set; } = 0;
 
+        [Required]
+        [Range(5, 120)]
+        [Display(Name = "Consultation Duration (Minutes)")]
+        public int ConsultationDuration { get; set; } = 15;
+
         public string DoctorId { get; set; }=string.Empty;
         [ValidateNever]
         [ForeignKey(nameof(DoctorId))]

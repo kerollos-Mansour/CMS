@@ -75,7 +75,7 @@ namespace Clinical_Management_System.Controllers
                     .Include(a => a.Doctor)
                     .ThenInclude(d => d.Specialization)
                     .Include(a => a.Schedule)
-                    .OrderBy(a => a.Schedule.AvailableDateTime)
+                    .OrderByDescending(a => a.Schedule.AvailableDateTime)
                     .ToListAsync();
 
                 var upcoming = appointments.FirstOrDefault(a => a.Schedule != null && a.Schedule.AvailableDateTime >= DateTime.Now && a.Status != "Cancelled");

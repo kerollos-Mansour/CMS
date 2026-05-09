@@ -27,81 +27,113 @@
     <div class="row g-4 animate-fade-in">
         @foreach (var appointment in Model)
         {
+            var statusColor = appointment?.Status == "Completed" ? "success" : appointment?.Status == "Cancelled" ? "danger" : "primary";
+            
             <div class="col-md-6 col-lg-4">
-                <div class="glass-card h-100 hover-shadow p-2">
+                <div class="glass-card h-100 hover-shadow border-start border-4 border-@statusColor" style="transition: transform 0.3s ease;">
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-start mb-4">
-                            <span class="badge @(appointment?.Status == "Completed" ? "bg-success" : appointment?.Status == "Cancelled" ? "bg-danger" : "bg-primary") bg-opacity-10 text-@(appointment?.Status == "Completed" ? "success" : appointment?.Status == "Cancelled" ? "danger" : "primary") border px-3 py-2 rounded-pill small fw-bold">
+                        <!-- Header: Status & Actions -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="badge bg-@statusColor bg-opacity-10 text-@statusColor px-3 py-2 rounded-pill small fw-bold border border-@statusColor border-opacity-25">
                                 <i class="bi bi-circle-fill me-1 small"></i> @(appointment?.Status ?? "Pending")
                             </span>
                             <div class="dropdown">
                                 <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
-                                    <i class="bi bi-three-dots-vertical"></i>
+                                    <i class="bi bi-three-dots-vertical fs-5"></i>
                                 </button>
-                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
-                                        @if (User.IsInRole(Sd.Role_Doctor))
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 p-2">
+                                    @if (User.IsInRole(Sd.Role_Doctor))
+                                    {
+                                        <li><a class="dropdown-item py-2 rounded-3" asp-action="UpdateAppointment" asp-route-id="@appointment.AppointementId"><i class="bi bi-pencil me-2 text-primary"></i> Update Status</a></li>
+                                        @if (appointment.Status == "Completed")
                                         {
-                                            <li><a class="dropdown-item py-2" asp-action="UpdateAppointment" asp-route-id="@appointment.AppointementId"><i class="bi bi-pencil me-2"></i> Update Status</a></li>
-                                            @if (appointment.Status == "Completed")
+                                            @if (appointment.Prescriptions != null && appointment.Prescriptions.Any())
                                             {
-                                                @if (appointment.Prescriptions != null && appointment.Prescriptions.Any())
-                                                {
-                                                    <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@appointment.Prescriptions.First().PrescriptionId"><i class="bi bi-eye me-2"></i> View Prescription</a></li>
-                                                }
-                                                else
-                                                {
-                                                    <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId"><i class="bi bi-file-earmark-medical me-2"></i> Write Prescription</a></li>
-                                                }
+                                                <li><a class="dropdown-item py-2 rounded-3 text-primary" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@appointment.Prescriptions.First().PrescriptionId"><i class="bi bi-eye me-2"></i> View Prescription</a></li>
                                             }
-                                            <li><a class="dropdown-item py-2 text-danger" asp-action="Delete" asp-route-id="@appointment.AppointementId"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                            else
+                                            {
+                                                <li><a class="dropdown-item py-2 rounded-3 text-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId"><i class="bi bi-file-earmark-medical me-2"></i> Write Prescription</a></li>
+                                            }
                                         }
-                                        <li><a class="dropdown-item py-2" href="#"><i class="bi bi-info-circle me-2"></i> Details</a></li>
-                                    </ul>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-2 rounded-3 text-danger" asp-action="Delete" asp-route-id="@appointment.AppointementId"><i class="bi bi-trash me-2"></i> Delete Record</a></li>
+                                    }
+                                    <li><a class="dropdown-item py-2 rounded-3" href="#"><i class="bi bi-info-circle me-2 text-info"></i> Full Details</a></li>
+                                </ul>
                             </div>
                         </div>
 
-                        <div class="d-flex align-items-center mb-4">
-                            <div>
-                                <h6 class="mb-0 fw-bold fs-5 text-dark">@(appointment?.Schedule?.AvailableDateTime.ToString("MMM dd, yyyy") ?? "Date TBD")</h6>
-                                <p class="text-muted mb-0">@(appointment?.Schedule?.AvailableDateTime.ToString("hh:mm tt") ?? "Time TBD")</p>
-                            </div>
-                        </div>
-
+                        <!-- Date, Time & Type -->
                         <div class="mb-4">
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light rounded-circle p-2 me-3">
-                                    <i class="bi bi-geo-alt text-primary"></i>
+                            <div class="d-flex align-items-baseline mb-1">
+                                <h4 class="fw-bold text-dark mb-0 me-2">@(appointment?.Schedule?.AvailableDateTime.ToString("dd MMM yyyy") ?? "Date TBD")</h4>
+                                <span class="badge bg-light text-muted fw-medium border rounded-pill px-2 py-1 small">
+                                    @(appointment?.Type ?? "Standard Visit")
+                                </span>
+                            </div>
+                            <div class="text-primary fw-medium">
+                                <i class="bi bi-clock-fill me-1 small"></i> @(appointment?.Schedule?.AvailableDateTime.ToString("hh:mm tt") ?? "Time TBD")
+                            </div>
+                        </div>
+
+                        <!-- Main Info Grid -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center p-2 rounded-3 bg-light bg-opacity-50">
+                                    <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </div>
+                                    <div class="overflow-hidden">
+                                        <small class="text-muted d-block text-uppercase ls-1 fw-bold" style="font-size: 9px;">Location</small>
+                                        <span class="fw-semibold text-dark text-truncate d-block">@(appointment?.Clinic?.StreetName ?? "Location not assigned")</span>
+                                    </div>
                                 </div>
-                                <span class="fw-medium text-dark">@(appointment?.Clinic?.StreetName ?? "Location not assigned")</span>
                             </div>
                             
-                            @if (User.IsInRole(Sd.Role_Patient))
-                            {
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="bg-light rounded-circle p-2 me-3">
-                                        <i class="bi bi-person-badge text-primary"></i>
+                            <div class="col-12">
+                                <div class="d-flex align-items-center p-2 rounded-3 bg-light bg-opacity-50">
+                                    <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary">
+                                        @if (User.IsInRole(Sd.Role_Patient))
+                                        {
+                                            <i class="bi bi-person-badge-fill"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-person-fill"></i>
+                                        }
                                     </div>
-                                    <span class="fw-medium text-dark">Dr. @(appointment?.Doctor?.FirstName ?? "Assigned soon")</span>
-                                </div>
-                            }
-                            @if (User.IsInRole(Sd.Role_Doctor))
-                            {
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="bg-light rounded-circle p-2 me-3">
-                                        <i class="bi bi-person text-primary"></i>
+                                    <div>
+                                        <small class="text-muted d-block text-uppercase ls-1 fw-bold" style="font-size: 9px;">@(User.IsInRole(Sd.Role_Patient) ? "Doctor" : "Patient")</small>
+                                        <span class="fw-semibold text-dark">
+                                            @if (User.IsInRole(Sd.Role_Patient))
+                                            {
+                                                @("Dr. " + (appointment?.Doctor?.FirstName ?? "Assigned soon"))
+                                            }
+                                            else
+                                            {
+                                                @($"{appointment?.Patient?.FirstName} {appointment?.Patient?.LastName}")
+                                            }
+                                        </span>
                                     </div>
-                                    <span class="fw-medium text-dark">@($"{appointment?.Patient?.FirstName} {appointment?.Patient?.LastName}")</span>
                                 </div>
-                            }
+                            </div>
                         </div>
 
-                        <div class="p-3 bg-light rounded-4 border border-white">
-                            <small class="text-uppercase ls-1 fw-bold text-muted d-block mb-1" style="font-size: 10px;">Reason for Visit</small>
-                            <p class="small mb-0 text-dark opacity-75">@(appointment?.Reason ?? "No reason provided")</p>
+                        <!-- Bottom Meta: Payment & Reason -->
+                        <div class="p-3 bg-light rounded-4 border border-white mb-0">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-uppercase ls-1 fw-bold text-muted" style="font-size: 10px;">Reason for Visit</small>
+                                <span class="badge rounded-pill bg-white text-dark border small fw-medium">
+                                    <i class="bi bi-cash-stack me-1 text-success"></i> @(appointment?.PaymentMethod ?? "Cash")
+                                </span>
+                            </div>
+                            <p class="small mb-0 text-dark opacity-75">@(appointment?.Reason ?? "No specific reason provided for this visit.")</p>
                         </div>
                     </div>
                     
-                    @if (User.IsInRole(Sd.Role_Patient) && appointment.Status != "Cancelled")
+                    <!-- Primary Actions -->
+                    @if (User.IsInRole(Sd.Role_Patient) && appointment.Status == "Pending")
                     {
                         <div class="card-footer bg-transparent border-0 pb-4 pt-0 px-4">
                             <button class="btn btn-outline-danger w-100 py-2 rounded-pill fw-bold border-2" onclick="confirmCancel(@appointment.AppointementId)">

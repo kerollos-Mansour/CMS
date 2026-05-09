@@ -172,10 +172,24 @@
                         $('#fee-display').text('--');
                         
                         // Re-trigger Select2 update
-                        $('#ClinicId').trigger('change.select2');
-                        $('#ScheduleId').trigger('change.select2');
+                        // Re-trigger Select2 update and update fee
+                        $('#ClinicId').trigger('change');
+                        $('#ScheduleId').trigger('change');
+                        updateFee();
                     }
                 });
+            }
+        }
+
+        function updateFee() {
+            var selectedClinicId = $('#ClinicId').val();
+            if (selectedClinicId && window.clinicsData) {
+                var clinic = window.clinicsData.find(c => c.clinicId == selectedClinicId);
+                if (clinic) {
+                    $('#fee-display').text(clinic.consultationFee > 0 ? '$' + clinic.consultationFee.toFixed(2) : 'Free');
+                }
+            } else {
+                $('#fee-display').text('--');
             }
         }
 
@@ -185,15 +199,7 @@
 
         // Update fee when clinic changes
         $('#ClinicId').on('change', function () {
-            var selectedClinicId = $(this).val();
-            if (selectedClinicId && window.clinicsData) {
-                var clinic = window.clinicsData.find(c => c.clinicId == selectedClinicId);
-                if (clinic) {
-                    $('#fee-display').text(clinic.consultationFee > 0 ? '$' + clinic.consultationFee.toFixed(2) : 'Free');
-                }
-            } else {
-                $('#fee-display').text('--');
-            }
+            updateFee();
         });
 
         if ($('#DoctorId').val()) {
