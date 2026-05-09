@@ -34,6 +34,7 @@
                             <select asp-for="DoctorId" asp-items="ViewBag.DoctorList" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
                                 <option value="">Choose Doctor</option>
                             </select>
+                            <span asp-validation-for="DoctorId" class="text-danger small"></span>
                         </div>
                     </div>
                     
@@ -51,6 +52,7 @@
                             <select asp-for="ClinicId" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
                                 <option value="">Select Clinic</option>
                             </select>
+                            <span asp-validation-for="ClinicId" class="text-danger small"></span>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -59,6 +61,7 @@
                             <select asp-for="ScheduleId" class="form-select rounded-3 py-2 border-light bg-light shadow-none">
                                 <option value="">Select Slot</option>
                             </select>
+                            <span asp-validation-for="ScheduleId" class="text-danger small"></span>
                         </div>
                     </div>
 
@@ -104,8 +107,11 @@
     <partial name="_ValidationScriptsPartial" />
     <script type="text/javascript">
     $(document).ready(function () {
-        $('#DoctorId').change(function () {
-            var doctorId = $(this).val();
+        function loadClinicsAndSchedules() {
+            var doctorId = $('#DoctorId').val();
+            var selectedClinicId = '@Model?.ClinicId';
+            var selectedScheduleId = '@Model?.ScheduleId';
+
             if (doctorId) {
                 $.ajax({
                     url: '@Url.Action("GetClinicsAndSchedules")',
@@ -114,19 +120,30 @@
                     success: function (data) {
                         $('#ClinicId').empty().append('<option value="">Select Clinic</option>');
                         $.each(data.clinics, function (index, clinic) {
-                            $('#ClinicId').append('<option value="' + clinic.clinicId + '">' + clinic.streetName + '</option>');
+                            var selected = (clinic.clinicId == selectedClinicId) ? ' selected' : '';
+                            $('#ClinicId').append('<option value="' + clinic.clinicId + '"' + selected + '>' + clinic.streetName + '</option>');
                         });
 
                         $('#ScheduleId').empty().append('<option value="">Select Slot</option>');
                         $.each(data.schedules, function (index, schedule) {
                             const date = new Date(schedule.availableDateTime);
                             const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                            $('#ScheduleId').append('<option value="' + schedule.id + '">' + formattedDate + '</option>');
+                            var selected = (schedule.id == selectedScheduleId) ? ' selected' : '';
+                            $('#ScheduleId').append('<option value="' + schedule.id + '"' + selected + '>' + formattedDate + '</option>');
                         });
                     }
                 });
             }
+        }
+
+        $('#DoctorId').change(function () {
+            loadClinicsAndSchedules();
         });
+
+        // Trigger on load if doctor is already selected
+        if ($('#DoctorId').val()) {
+            loadClinicsAndSchedules();
+        }
     });
     </script>
 }

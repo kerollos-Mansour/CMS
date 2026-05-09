@@ -90,23 +90,37 @@ public class AppointmentsController : Controller
 
 	[HttpPost]
 	[ValidateAntiForgeryToken]
+	[Authorize(Policy = Sd.Role_Patient)]
 	public async Task<IActionResult> Create(Appointment appointment)
 	{
-		var takenSchedules = _context.Appointments.Select(a => a.ScheduleId).ToList();
-		var availableSchedules = _context.Schedule
-											  .Where(s => !takenSchedules.Contains(s.Id))
-											  .ToList();
+		var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+		appointment.PatientId = userId;
+
+		// Remove PatientId from validation as we set it manually here
+		ModelState.Remove("PatientId");
+
+		// Re-check schedule availability to prevent double booking
+		var isTaken = _context.Appointments.Any(a => a.ScheduleId == appointment.ScheduleId);
+		if (isTaken)
+		{
+			ModelState.AddModelError("ScheduleId", "This time slot has just been taken. Please choose another.");
+		}
+
 		if (ModelState.IsValid)
 		{
 			_context.Add(appointment);
 			await _context.SaveChangesAsync();
+			TempData["Success"] = "Appointment booked successfully!";
 			return RedirectToAction(nameof(Index));
 		}
-		ViewData["DoctorList"] = _context.Doctors.Select(c=>new SelectListItem
+
+		// If we get here, something failed, reload data for the view
+		ViewData["DoctorList"] = _context.Doctors.Select(c => new SelectListItem
 		{
 			Value = c.Id,
-			Text=$"{c.FirstName} {c.LastName}"
+			Text = $"{c.FirstName} {c.LastName}"
 		});
+		
 		return View(appointment);
 	}
 

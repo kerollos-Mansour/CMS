@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
@@ -33,6 +33,7 @@ namespace Clinical_Management_System.Models
         public string Government { get; set; } = string.Empty;
         [Required]
         public int Floor { get; set; }
+        
        
     }
 }
