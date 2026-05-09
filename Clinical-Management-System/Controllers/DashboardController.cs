@@ -34,15 +34,18 @@ namespace Clinical_Management_System.Controllers
                     .Where(a => a.DoctorId == userId)
                     .Include(a => a.Patient)
                     .Include(a => a.Schedule)
+                    .Include(a => a.Clinic)
                     .ToListAsync();
 
                 var todayAppointments = appointments
-                    .Where(a => a.Schedule != null && a.Schedule.AvailableDateTime >= today && a.Schedule.AvailableDateTime < tomorrow)
+                    .Where(a => a.Schedule != null && a.Schedule.AvailableDateTime.Date == today)
                     .OrderBy(a => a.Schedule.AvailableDateTime)
                     .ToList();
 
+                // Stats Calculation
                 ViewBag.TotalPatients = appointments.Select(a => a.PatientId).Distinct().Count();
                 ViewBag.TodayAppointmentsCount = todayAppointments.Count;
+                ViewBag.TodayRevenue = todayAppointments.Where(a => a.Status != "Cancelled").Sum(a => a.Clinic?.ConsultationFee ?? 0);
                 
                 var completedAppointmentIds = appointments.Where(a => a.Status == "Completed").Select(a => a.AppointementId).ToList();
                 var existingPrescriptionApptIds = await _context.Prescriptions
@@ -51,6 +54,9 @@ namespace Clinical_Management_System.Controllers
                     .ToListAsync();
                 ViewBag.PendingPrescriptions = completedAppointmentIds.Count - existingPrescriptionApptIds.Count;
                 
+                // Next Patient logic
+                ViewBag.NextPatient = todayAppointments.FirstOrDefault(a => a.Status == "Pending");
+
                 // Chart data: Last 7 days appointments
                 var last7Days = Enumerable.Range(0, 7).Select(i => today.AddDays(-6 + i)).ToList();
                 var chartLabels = last7Days.Select(d => d.ToString("ddd")).ToList();
@@ -59,7 +65,7 @@ namespace Clinical_Management_System.Controllers
                 ViewBag.ChartLabels = chartLabels;
                 ViewBag.ChartData = chartData;
 
-                return View("DoctorDashboard", todayAppointments.Take(5).ToList());
+                return View("DoctorDashboard", todayAppointments);
             }
             else if (User.IsInRole(Sd.Role_Patient))
             {
@@ -82,7 +88,8 @@ namespace Clinical_Management_System.Controllers
                 ViewBag.TotalDocuments = totalDocuments;
                 ViewBag.TotalVisits = appointments.Count(a => a.Status == "Completed");
 
-                return View("PatientDashboard", appointments.Take(5).ToList());
+                var upcomingAppointments = appointments.Where(a => a.Schedule != null && a.Schedule.AvailableDateTime >= DateTime.Now).Take(5).ToList();
+                return View("PatientDashboard", upcomingAppointments);
             }
 
             return RedirectToAction("Index", "Home");

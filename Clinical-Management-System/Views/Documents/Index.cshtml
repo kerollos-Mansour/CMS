@@ -26,7 +26,6 @@
                         <th class="ps-4">Date Created</th>
                         <th>Patient Name</th>
                         <th>Associated Prescription</th>
-                        <th class="text-center">Preview</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
@@ -52,13 +51,6 @@
                                 <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
                                     <i class="bi bi-prescription me-1"></i> @item.Prescription?.DiagnosisName
                                 </span>
-                            </td>
-                            <td class="text-center">
-                                <div class="document-preview-wrapper mx-auto">
-                                    <a href="javascript:void(0);" onclick="showImageModal('/@item.Image')" class="d-block shadow-sm rounded-3 overflow-hidden">
-                                        <img src="/@item.Image" alt="Document" class="img-fluid" style="height: 50px; width: 70px; object-fit: cover;" />
-                                    </a>
-                                </div>
                             </td>
                             <td class="text-end pe-4">
                                 <div class="btn-group">

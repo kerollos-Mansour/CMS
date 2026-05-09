@@ -44,7 +44,14 @@
                                             <li><a class="dropdown-item py-2" asp-action="UpdateAppointment" asp-route-id="@appointment.AppointementId"><i class="bi bi-pencil me-2"></i> Update Status</a></li>
                                             @if (appointment.Status == "Completed")
                                             {
-                                                <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId"><i class="bi bi-file-earmark-medical me-2"></i> Write Prescription</a></li>
+                                                @if (appointment.Prescriptions != null && appointment.Prescriptions.Any())
+                                                {
+                                                    <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@appointment.Prescriptions.First().PrescriptionId"><i class="bi bi-eye me-2"></i> View Prescription</a></li>
+                                                }
+                                                else
+                                                {
+                                                    <li><a class="dropdown-item py-2 text-primary" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId"><i class="bi bi-file-earmark-medical me-2"></i> Write Prescription</a></li>
+                                                }
                                             }
                                             <li><a class="dropdown-item py-2 text-danger" asp-action="Delete" asp-route-id="@appointment.AppointementId"><i class="bi bi-trash me-2"></i> Delete</a></li>
                                         }
@@ -54,9 +61,6 @@
                         </div>
 
                         <div class="d-flex align-items-center mb-4">
-                            <div class="bg-gradient-primary rounded-4 p-3 me-3 text-white shadow-sm">
-                                <i class="bi bi-calendar-event fs-4"></i>
-                            </div>
                             <div>
                                 <h6 class="mb-0 fw-bold fs-5 text-dark">@(appointment?.Schedule?.AvailableDateTime.ToString("MMM dd, yyyy") ?? "Date TBD")</h6>
                                 <p class="text-muted mb-0">@(appointment?.Schedule?.AvailableDateTime.ToString("hh:mm tt") ?? "Time TBD")</p>
@@ -103,6 +107,23 @@
                             <button class="btn btn-outline-danger w-100 py-2 rounded-pill fw-bold border-2" onclick="confirmCancel(@appointment.AppointementId)">
                                 <i class="bi bi-x-circle me-1"></i> Cancel Appointment
                             </button>
+                        </div>
+                    }
+                    @if (User.IsInRole(Sd.Role_Doctor) && appointment.Status == "Completed")
+                    {
+                        <div class="card-footer bg-transparent border-0 pb-4 pt-0 px-4">
+                            @if (appointment.Prescriptions != null && appointment.Prescriptions.Any())
+                            {
+                                <a class="btn btn-outline-primary w-100 py-2 rounded-pill fw-bold border-2" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@appointment.Prescriptions.First().PrescriptionId">
+                                    <i class="bi bi-eye me-2"></i> View Prescription
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm" asp-controller="Prescriptions" asp-action="Create" asp-route-appointmentId="@appointment.AppointementId">
+                                    <i class="bi bi-file-earmark-medical me-2"></i> Write Prescription
+                                </a>
+                            }
                         </div>
                     }
                 </div>

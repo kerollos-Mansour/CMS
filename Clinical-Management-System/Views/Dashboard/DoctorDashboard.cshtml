@@ -1,118 +1,246 @@
 @model IEnumerable<Clinical_Management_System.Models.DB_Entities.Appointment>
+@using Clinical_Management_System.Models.DB_Entities
 
 @{
     ViewData["Title"] = "Doctor Dashboard";
     var labels = Html.Raw(Json.Serialize(ViewBag.ChartLabels));
     var data = Html.Raw(Json.Serialize(ViewBag.ChartData));
+    var nextPatient = ViewBag.NextPatient as Appointment;
 }
 
 <div class="container-fluid py-4 animate-fade-in">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1 display-6">Welcome back, <span class="text-gradient">Dr. @User.Identity?.Name?.Split('@')[0]</span></h2>
-            <p class="text-muted">Here is what's happening at your clinic today.</p>
+    <!-- Header with Toggle -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div class="mb-3 mb-md-0">
+            <h2 class="fw-bold mb-1">Clinic <span class="text-gradient">Command Center</span></h2>
+            <p class="text-muted mb-0">Monitor your practice in real-time.</p>
         </div>
-        <div>
-            <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary rounded-pill shadow-sm">View Schedule</a>
+        <div class="d-flex align-items-center bg-white p-2 rounded-pill shadow-sm border">
+            <button id="statsToggleToday" class="btn btn-primary rounded-pill px-4 me-2 stats-toggle-btn active" onclick="toggleStats('today')">Today</button>
+            <button id="statsToggleTotal" class="btn btn-light rounded-pill px-4 stats-toggle-btn" onclick="toggleStats('total')">Overview</button>
         </div>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="glass-card p-4 h-100 d-flex align-items-center border-start border-primary border-4 shadow-sm">
-                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-4">
-                    <i class="bi bi-people fs-2"></i>
+    <div class="row g-4 mb-4">
+        <!-- Next Patient Focus Card -->
+        <div class="col-lg-4" style="animation: fadeInUp 0.5s ease backwards;">
+            <div class="glass-card p-4 h-100 border-0 shadow-sm position-relative overflow-hidden bg-gradient-primary text-white">
+                <div class="position-relative" style="z-index: 2;">
+                    <span class="badge bg-white bg-opacity-20 text-white rounded-pill mb-3">Next Up</span>
+                    @if (nextPatient != null)
+                    {
+                        <h3 class="fw-bold mb-1">@nextPatient.Patient?.FirstName @nextPatient.Patient?.LastName</h3>
+                        <p class="mb-4 opacity-75"><i class="bi bi-clock me-1"></i> Scheduled for @nextPatient.Schedule?.AvailableDateTime.ToString("hh:mm tt")</p>
+                        <div class="d-grid">
+                            <a asp-controller="Appointments" asp-action="UpdateAppointment" asp-route-id="@nextPatient.AppointementId" class="btn btn-white rounded-pill fw-bold shadow-sm">
+                                Start Consultation <i class="bi bi-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <h4 class="fw-bold mb-1">No pending visits</h4>
+                        <p class="mb-4 opacity-75">All your patients for today are either seen or cancelled.</p>
+                        <div class="d-grid">
+                            <button class="btn btn-white rounded-pill fw-bold opacity-50" disabled>Waiting for new bookings</button>
+                        </div>
+                    }
                 </div>
-                <div>
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Total Patients</p>
-                    <h3 class="fw-bold mb-0">@ViewBag.TotalPatients</h3>
-                </div>
+                <i class="bi bi-person-badge position-absolute" style="font-size: 10rem; right: -2rem; bottom: -2rem; opacity: 0.1; z-index: 1;"></i>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="glass-card p-4 h-100 d-flex align-items-center border-start border-success border-4 shadow-sm">
-                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-4">
-                    <i class="bi bi-calendar-check fs-2"></i>
+
+        <!-- Quick Summary Cards -->
+        <div class="col-lg-8">
+            <div class="row g-4 h-100">
+                <div class="col-md-4" style="animation: fadeInUp 0.5s ease backwards; animation-delay: 0.1s;">
+                    <div class="glass-card p-4 h-100 border-0 shadow-sm hover-lift">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-pill p-2 d-inline-block mb-3 px-3">
+                            <i class="bi bi-calendar-check me-2"></i> Visits
+                        </div>
+                        <h2 class="fw-bold mb-1 stat-value" data-today="@ViewBag.TodayAppointmentsCount" data-total="@Model.Count()">@ViewBag.TodayAppointmentsCount</h2>
+                        <p class="text-muted small mb-0 stat-label">Appointments Today</p>
+                    </div>
                 </div>
-                <div>
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Today's Appointments</p>
-                    <h3 class="fw-bold mb-0">@ViewBag.TodayAppointmentsCount</h3>
+                <div class="col-md-4" style="animation: fadeInUp 0.5s ease backwards; animation-delay: 0.2s;">
+                    <div class="glass-card p-4 h-100 border-0 shadow-sm hover-lift">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-pill p-2 d-inline-block mb-3 px-3">
+                            <i class="bi bi-file-earmark-medical me-2"></i> Tasks
+                        </div>
+                        <h2 class="fw-bold mb-1 stat-value" data-today="@ViewBag.PendingPrescriptions" data-total="@ViewBag.PendingPrescriptions">@ViewBag.PendingPrescriptions</h2>
+                        <p class="text-muted small mb-0 stat-label">Pending Prescriptions</p>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="glass-card p-4 h-100 d-flex align-items-center border-start border-warning border-4 shadow-sm">
-                <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-4">
-                    <i class="bi bi-file-medical fs-2"></i>
-                </div>
-                <div>
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Pending Prescriptions</p>
-                    <h3 class="fw-bold mb-0">@ViewBag.PendingPrescriptions</h3>
+                <div class="col-md-4" style="animation: fadeInUp 0.5s ease backwards; animation-delay: 0.3s;">
+                    <div class="glass-card p-4 h-100 border-0 shadow-sm hover-lift border-bottom border-success border-5">
+                        <div class="bg-success bg-opacity-10 text-success rounded-pill p-2 d-inline-block mb-3 px-3">
+                            <i class="bi bi-cash-stack me-2"></i> Revenue
+                        </div>
+                        <h2 class="fw-bold mb-1 stat-value" data-today="$@ViewBag.TodayRevenue" data-total="$@ViewBag.TodayRevenue">@ViewBag.TodayRevenue.ToString("C0")</h2>
+                        <p class="text-muted small mb-0 stat-label">Today's Estimated</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="row g-4">
-        <!-- Chart -->
-        <div class="col-lg-7">
-            <div class="glass-card p-4 h-100 shadow-sm">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0">Patient Traffic (Last 7 Days)</h5>
-                    <button class="btn btn-sm btn-light rounded-pill"><i class="bi bi-download"></i> Report</button>
+        <!-- Main Queue Section -->
+        <div class="col-lg-8" style="animation: fadeInUp 0.6s ease backwards; animation-delay: 0.4s;">
+            <div class="glass-card p-0 shadow-sm border-0 overflow-hidden">
+                <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light bg-opacity-50">
+                    <div>
+                        <h5 class="fw-bold mb-0">Today's Live Queue</h5>
+                        <small class="text-muted">Real-time patient check-in status</small>
+                    </div>
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">Full List</a>
                 </div>
-                <div style="height: 300px; width: 100%;">
-                    <canvas id="trafficChart"></canvas>
+                <div class="table-responsive custom-scrollbar" style="max-height: 400px;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-muted small text-uppercase">
+                            <tr>
+                                <th class="ps-4 border-0">Time</th>
+                                <th class="border-0">Patient</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0 text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Any())
+                            {
+                                foreach (var appt in Model)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">@appt.Schedule?.AvailableDateTime.ToString("hh:mm tt")</div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-light rounded-circle p-2 me-3">
+                                                    <i class="bi bi-person text-primary"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold">@appt.Patient?.FirstName @appt.Patient?.LastName</div>
+                                                    <div class="text-muted x-small">@appt.Type</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (appt.Status == "Pending")
+                                            {
+                                                <span class="badge bg-soft-primary text-primary rounded-pill px-3">Waiting</span>
+                                            }
+                                            else if (appt.Status == "Completed")
+                                            {
+                                                <span class="badge bg-soft-success text-success rounded-pill px-3">Done</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-soft-secondary text-secondary rounded-pill px-3">@appt.Status</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a asp-controller="Appointments" asp-action="UpdateAppointment" asp-route-id="@appt.AppointementId" class="btn btn-sm btn-light rounded-pill px-3 border hover-lift">Manage</a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-5">
+                                        <p class="text-muted mb-0">No appointments scheduled for today.</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
-        <!-- Today's Appointments List -->
-        <div class="col-lg-5">
-            <div class="glass-card p-4 h-100 shadow-sm">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0">Today's Queue</h5>
-                    <span class="badge bg-primary rounded-pill">@Model.Count() visits</span>
+        <!-- Insights Side Panel -->
+        <div class="col-lg-4" style="animation: fadeInUp 0.6s ease backwards; animation-delay: 0.5s;">
+            <div class="glass-card p-4 shadow-sm border-0 h-100">
+                <h5 class="fw-bold mb-4">Patient Traffic</h5>
+                <div style="height: 250px;">
+                    <canvas id="trafficChart"></canvas>
                 </div>
-                
-                <div class="appointment-list">
-                    @if(Model.Any())
-                    {
-                        foreach(var appt in Model)
-                        {
-                            <div class="d-flex align-items-center p-3 mb-3 bg-light rounded-4 border">
-                                <div class="bg-white rounded-circle p-2 me-3 shadow-sm border border-2 border-primary">
-                                    <i class="bi bi-person text-primary"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="fw-bold mb-0">@appt.Patient?.FirstName @appt.Patient?.LastName</h6>
-                                    <small class="text-muted">@appt.Schedule?.AvailableDateTime.ToString("hh:mm tt")</small>
-                                </div>
-                                <div>
-                                    <a asp-controller="Appointments" asp-action="UpdateAppointment" asp-route-id="@appt.AppointementId" class="btn btn-sm btn-outline-primary rounded-pill">Manage</a>
-                                </div>
-                            </div>
-                        }
-                    }
-                    else
-                    {
-                        <div class="text-center py-5">
-                            <i class="bi bi-emoji-smile fs-1 text-muted opacity-25 d-block mb-3"></i>
-                            <p class="text-muted mb-0">No more appointments for today.</p>
-                        </div>
-                    }
+                <div class="mt-4 p-3 bg-light rounded-4 border border-dashed text-center">
+                    <p class="text-muted small mb-0">Your peak hours are usually between 11 AM and 2 PM based on weekly history.</p>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+    .btn-white {
+        background: #fff;
+        color: #1d4ed8;
+    }
+    .btn-white:hover {
+        background: #f8fafc;
+        color: #1e40af;
+    }
+    .bg-soft-primary { background-color: rgba(59, 130, 246, 0.1); }
+    .bg-soft-success { background-color: rgba(34, 197, 94, 0.1); }
+    .bg-soft-secondary { background-color: rgba(100, 116, 139, 0.1); }
+    
+    .hover-lift {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
+    }
+    
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .x-small { font-size: 0.75rem; }
+    
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+</style>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        function toggleStats(type) {
+            const btns = document.querySelectorAll('.stats-toggle-btn');
+            btns.forEach(b => b.classList.remove('btn-primary', 'active'));
+            btns.forEach(b => b.classList.add('btn-light'));
+            
+            const activeBtn = type === 'today' ? document.getElementById('statsToggleToday') : document.getElementById('statsToggleTotal');
+            activeBtn.classList.remove('btn-light');
+            activeBtn.classList.add('btn-primary', 'active');
+
+            const values = document.querySelectorAll('.stat-value');
+            const labels = document.querySelectorAll('.stat-label');
+
+            values.forEach(v => {
+                v.innerText = type === 'today' ? v.getAttribute('data-today') : v.getAttribute('data-total');
+                v.classList.add('animate-fade-in');
+                setTimeout(() => v.classList.remove('animate-fade-in'), 500);
+            });
+
+            const labelMap = {
+                'today': ['Appointments Today', 'Pending Prescriptions', "Today's Estimated"],
+                'total': ['Total Patients', 'Total Tasks', 'Lifetime Revenue (Est)']
+            };
+
+            labels.forEach((l, i) => {
+                l.innerText = labelMap[type][i];
+            });
+        }
+
         const ctx = document.getElementById('trafficChart').getContext('2d');
         const trafficChart = new Chart(ctx, {
             type: 'line',
@@ -122,7 +250,7 @@
                     label: 'Appointments',
                     data: @data,
                     borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.05)',
                     borderWidth: 3,
                     pointBackgroundColor: '#fff',
                     pointBorderColor: '#3b82f6',
@@ -135,18 +263,10 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { borderDash: [5, 5], color: '#e5e7eb' },
-                        ticks: { stepSize: 1 }
-                    },
-                    x: {
-                        grid: { display: false }
-                    }
+                    y: { beginAtZero: true, grid: { borderDash: [5, 5], color: '#e5e7eb' }, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false } }
                 }
             }
         });

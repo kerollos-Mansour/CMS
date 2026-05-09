@@ -32,7 +32,8 @@ namespace Clinical_Management_System.Controllers
 			}
 
 			var schedules = await _context.Schedule
-				.Where(s => s.DoctorId == userId).Include(d => d.Doctor)
+				.Where(s => s.DoctorId == userId && s.AvailableDateTime >= DateTime.Now)
+				.Include(d => d.Doctor)
 				.ToListAsync();
 
 			return View(schedules);
@@ -198,7 +199,7 @@ namespace Clinical_Management_System.Controllers
 				return Json(new { success = false, message = "Doctor not found for the selected clinic." });
 			}
 			var schedules = _context.Schedule
-			.Where(s => s.DoctorId == doctorId)
+			.Where(s => s.DoctorId == doctorId && s.AvailableDateTime >= DateTime.Now)
 			.Select(s => new
 			{
 				s.Id,

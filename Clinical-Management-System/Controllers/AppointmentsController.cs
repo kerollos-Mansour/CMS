@@ -27,7 +27,7 @@ public class AppointmentsController : Controller
 		if (User.IsInRole(Sd.Role_Doctor))
 		{
 			var appointments = _unitOfWork.appointmentRepository
-				.GetAll(a => a.DoctorId == userId, "Patient", "Schedule", "Clinic");
+				.GetAll(a => a.DoctorId == userId, "Patient", "Schedule", "Clinic", "Prescriptions");
 
 			if (!string.IsNullOrEmpty(patientId))
 			{
@@ -35,6 +35,11 @@ public class AppointmentsController : Controller
 				ViewBag.IsFiltered = true;
 				var patient = _context.Patients.Find(patientId);
 				ViewBag.PatientName = patient != null ? $"{patient.FirstName} {patient.LastName}" : "Unknown Patient";
+			}
+			else
+			{
+				// Filter past appointments in the general list
+				appointments = appointments.Where(a => a.Schedule != null && a.Schedule.AvailableDateTime >= DateTime.Now);
 			}
 
 			var sortedAppointments = appointments
@@ -47,7 +52,7 @@ public class AppointmentsController : Controller
 		else if (User.IsInRole(Sd.Role_Patient))
 		{
 			var patientAppointments = _unitOfWork.appointmentRepository
-					.GetAll(a => a.PatientId == userId, "Doctor", "Schedule", "Clinic")
+					.GetAll(a => a.PatientId == userId && a.Schedule.AvailableDateTime >= DateTime.Now, "Doctor", "Schedule", "Clinic", "Prescriptions")
 					.OrderByDescending(a => a.Status == "Pending")
 					.ThenBy(a => a.Schedule?.AvailableDateTime ?? DateTime.MaxValue)
 					.ToList();
@@ -215,7 +220,7 @@ public class AppointmentsController : Controller
 
 		var takenSchedules = _context.Appointments.Select(a => a.ScheduleId).ToList();
 		var schedules = _context.Schedule
-			.Where(s => s.DoctorId == doctorId && !takenSchedules.Contains(s.Id))
+			.Where(s => s.DoctorId == doctorId && !takenSchedules.Contains(s.Id) && s.AvailableDateTime >= DateTime.Now)
 			.Select(s => new { s.Id, s.AvailableDateTime })
 			.ToList();
 
