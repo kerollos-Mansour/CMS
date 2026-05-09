@@ -17,8 +17,8 @@ namespace Clinical_Management_System.Models.DB_Entities
         public DateTime DateTime { get; set; }
 
         
-        public int? AppointmentId { get; set; }
-        public Appointment? Appointment { get; set; } = default!;
+        public int AppointmentId { get; set; }
+        public Appointment Appointment { get; set; } = default!;
 
 
         public ICollection<Medicine>? Medicines { get; set; }

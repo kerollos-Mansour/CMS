@@ -41,6 +41,12 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="ContactUs">Contact</a>
                             </li>
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-primary fw-bold" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                                </li>
+                            }
                             @if (User.IsInRole(Sd.Role_Admin))
                             {
                                 <li class="nav-item">
@@ -84,7 +90,11 @@
                                 </li>
                             }
                         </ul>
-                        <div class="ms-lg-3">
+                        <div class="ms-lg-3 d-flex align-items-center">
+                            <!-- Theme Toggle -->
+                            <button class="btn btn-link text-dark shadow-none border-0 me-2" id="theme-toggle" title="Toggle Dark Mode">
+                                <i class="bi bi-moon-stars-fill fs-5" id="theme-icon"></i>
+                            </button>
                             <partial name="_LoginPartial" />
                         </div>
                     </div>
@@ -98,6 +108,7 @@
         </main>
     </div>
 
+    <!-- ... footer ... -->
     <footer class="footer">
         <div class="container">
             <div class="row g-4">
@@ -179,6 +190,39 @@
                 nav.classList.remove('scrolled');
             }
         });
+
+        // Dark Mode Logic
+        const toggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlEl = document.documentElement;
+        
+        // Check saved theme
+        const savedTheme = localStorage.getItem('clinicTheme');
+        if (savedTheme) {
+            htmlEl.setAttribute('data-bs-theme', savedTheme);
+            updateIcon(savedTheme);
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlEl.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            htmlEl.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('clinicTheme', newTheme);
+            updateIcon(newTheme);
+        });
+
+        function updateIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.classList.remove('bi-moon-stars-fill');
+                themeIcon.classList.add('bi-sun-fill');
+                themeIcon.classList.replace('text-dark', 'text-warning');
+            } else {
+                themeIcon.classList.remove('bi-sun-fill');
+                themeIcon.classList.add('bi-moon-stars-fill');
+                themeIcon.classList.replace('text-warning', 'text-dark');
+            }
+        }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

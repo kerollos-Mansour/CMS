@@ -96,7 +96,7 @@ namespace Clinical_Management_System.Controllers
 				var prescription = new Prescription
 				{
 					PrescriptionId = prescriptionVM.PrescriptionId,
-					AppointmentId = prescriptionVM.AppointmentId,
+					AppointmentId = prescriptionVM.AppointmentId.Value,
 					DateTime = prescriptionVM.DateTime,
 					DiagnosisName = prescriptionVM.DiagnosisName,
 				};
@@ -182,7 +182,7 @@ namespace Clinical_Management_System.Controllers
 						return NotFound();
 					}
 
-					prescription.AppointmentId = prescriptionVM.AppointmentId;
+					prescription.AppointmentId = prescriptionVM.AppointmentId.Value;
 					prescription.DateTime = prescriptionVM.DateTime;
 					prescription.DiagnosisName = prescriptionVM.DiagnosisName;
 

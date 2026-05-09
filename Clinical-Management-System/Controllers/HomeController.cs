@@ -28,8 +28,6 @@ namespace Clinical_Management_System.Controllers
 		}
 		public IActionResult Index()
 		{
-			// Get all users
-			
 			return View();
 		}
 			public IActionResult About()

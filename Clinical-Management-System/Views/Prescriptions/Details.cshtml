@@ -117,3 +117,43 @@
         </div>
     </div>
 </div>
+
+<style>
+    @@media print {
+        /* Hide UI elements not needed in print/PDF */
+        nav, footer, .btn, .shadow-lg, .border-light, .bg-primary.bg-opacity-10 {
+            box-shadow: none !important;
+            border: none !important;
+        }
+        nav, footer, .btn { display: none !important; }
+        
+        /* Reset background for print */
+        body { background: white !important; }
+        .glass-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        /* Add Clinic Header for Print */
+        .glass-card::before {
+            content: "ClinicFlow Medical Center";
+            display: block;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #000;
+            color: #000;
+        }
+
+        /* Adjust colors for print */
+        .text-dark { color: #000 !important; }
+        .text-muted { color: #333 !important; }
+        
+        /* Force page breaks if needed */
+        .container { max-width: 100% !important; width: 100% !important; }
+    }
+</style>

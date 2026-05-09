@@ -54,6 +54,44 @@ body {
     color: var(--primary) !important;
 }
 
+/* Modern Design System for ClinicFlow */
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #64748b;
+    --success: #10b981;
+    --background: #f8fafc;
+    --card-bg: rgba(255, 255, 255, 0.9);
+}
+
+[data-bs-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-dark: #60a5fa;
+    --secondary: #94a3b8;
+    --background: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.9);
+}
+
+[data-bs-theme="dark"] body {
+    background-color: var(--background) !important;
+    color: #f8fafc !important;
+}
+
+[data-bs-theme="dark"] .glass-card, 
+[data-bs-theme="dark"] .auth-card {
+    background: var(--card-bg) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: rgba(255,255,255,0.05) !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+    color: #f8fafc !important;
+}
+
 /* Modern Hero Section */
 .hero-section {
     padding: 80px 0;
