@@ -151,6 +151,9 @@
                     type: 'GET',
                     data: { doctorId: doctorId },
                     success: function (data) {
+                        // Store clinics globally for fee lookup
+                        window.clinicsData = data.clinics;
+
                         $('#ClinicId').empty().append('<option value="">Select Clinic</option>');
                         $.each(data.clinics, function (index, clinic) {
                             var selected = (clinic.clinicId == selectedClinicId) ? ' selected' : '';
@@ -165,7 +168,8 @@
                             $('#ScheduleId').append('<option value="' + schedule.id + '"' + selected + '>' + formattedDate + '</option>');
                         });
                         
-                        $('#fee-display').text(data.fee > 0 ? '$' + data.fee.toFixed(2) : 'Free');
+                        // Default fee display
+                        $('#fee-display').text('--');
                         
                         // Re-trigger Select2 update
                         $('#ClinicId').trigger('change.select2');
@@ -177,6 +181,19 @@
 
         $('#DoctorId').on('change', function () {
             loadClinicsAndSchedules();
+        });
+
+        // Update fee when clinic changes
+        $('#ClinicId').on('change', function () {
+            var selectedClinicId = $(this).val();
+            if (selectedClinicId && window.clinicsData) {
+                var clinic = window.clinicsData.find(c => c.clinicId == selectedClinicId);
+                if (clinic) {
+                    $('#fee-display').text(clinic.consultationFee > 0 ? '$' + clinic.consultationFee.toFixed(2) : 'Free');
+                }
+            } else {
+                $('#fee-display').text('--');
+            }
         });
 
         if ($('#DoctorId').val()) {

@@ -15,8 +15,5 @@ namespace Clinical_Management_System.Models.DB_Entities
 
         public ICollection<Appointment>? Appointments { get; set; }
 		public ICollection<Clinic>? Clinics { get; set; }
-        
-        [Display(Name = "Consultation Fee")]
-        public decimal ConsultationFee { get; set; } = 0;
     }
 }

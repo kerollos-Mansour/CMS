@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -26,6 +26,10 @@ namespace Clinical_Management_System.Models.DB_Entities
         public string Government { get; set; } = string.Empty;
 		[Required]
         public int Floor { get; set; }
+
+        [Required]
+        [Display(Name = "Consultation Fee")]
+        public decimal ConsultationFee { get; set; } = 0;
 
         public string DoctorId { get; set; }=string.Empty;
         [ValidateNever]

@@ -210,7 +210,7 @@ public class AppointmentsController : Controller
 	{
 		var clinics = _context.Clinics
 			.Where(c => c.DoctorId == doctorId)
-			.Select(c => new { c.ClinicId, c.StreetName })
+			.Select(c => new { c.ClinicId, c.StreetName, c.ConsultationFee })
 			.ToList();
 
 		var takenSchedules = _context.Appointments.Select(a => a.ScheduleId).ToList();
@@ -219,9 +219,6 @@ public class AppointmentsController : Controller
 			.Select(s => new { s.Id, s.AvailableDateTime })
 			.ToList();
 
-		var doctor = _context.Doctors.FirstOrDefault(d => d.Id == doctorId);
-		var fee = doctor?.ConsultationFee ?? 0;
-
-		return Json(new { clinics, schedules, fee });
+		return Json(new { clinics, schedules });
 	}
 }

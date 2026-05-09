@@ -1,62 +1,133 @@
-﻿@model Clinical_Management_System.Models.DB_Entities.Clinic
+@model Clinical_Management_System.Models.DB_Entities.Clinic
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Add New Clinic";
 }
 
-<h1>Create</h1>
+<div class="auth-wrapper animate-fade-in">
+    <div class="auth-card" style="max-width: 1000px;">
+        <div class="auth-form-side" style="padding: 3rem;">
+            <div class="mb-4">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Clinics
+                </a>
+                <h2 class="fw-bold mb-2">Add <span class="text-gradient">Clinic</span></h2>
+                <p class="text-muted">Register a new clinic location to your profile.</p>
+            </div>
 
-<h4>Clinic</h4>
-<hr />
-<div class="row">
-    <div class="col-md-12">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3 form-floating">
-                <input asp-for="OpenTime" class="form-control" />
-                <label asp-for="OpenTime" class="control-label"></label>
-                <span asp-validation-for="OpenTime" class="text-danger"></span>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="OpenTime">Opening Time</label>
+                            <input asp-for="OpenTime" type="time" class="form-control rounded-3 py-2 border-light bg-light" required />
+                            <span asp-validation-for="OpenTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="CloseTime">Closing Time</label>
+                            <input asp-for="CloseTime" type="time" class="form-control rounded-3 py-2 border-light bg-light" required />
+                            <span asp-validation-for="CloseTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="Government">Governorate</label>
+                            <input asp-for="Government" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. Cairo" required />
+                            <span asp-validation-for="Government" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="auth-input-group">
+                            <label asp-for="City">City / District</label>
+                            <input asp-for="City" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. Nasr City" required />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-8">
+                        <div class="auth-input-group">
+                            <label asp-for="StreetName">Street Name</label>
+                            <input asp-for="StreetName" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. 15 Makram Ebaid St" required />
+                            <span asp-validation-for="StreetName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="auth-input-group">
+                            <label asp-for="BuildingNum">Building #</label>
+                            <input asp-for="BuildingNum" type="number" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. 10" required />
+                            <span asp-validation-for="BuildingNum" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="auth-input-group">
+                            <label asp-for="Floor">Floor Level</label>
+                            <input asp-for="Floor" type="number" class="form-control rounded-3 py-2 border-light bg-light" placeholder="e.g. 2" required />
+                            <span asp-validation-for="Floor" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="auth-input-group">
+                            <label asp-for="ConsultationFee">Consultation Fee</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-success bg-opacity-10 border-success border-opacity-50 text-success"><i class="bi bi-currency-dollar"></i></span>
+                                <input asp-for="ConsultationFee" type="number" step="0.01" min="0" class="form-control rounded-end-3 py-2 border-success border-opacity-50 bg-white text-success fw-bold" placeholder="e.g. 250" required />
+                            </div>
+                            <span asp-validation-for="ConsultationFee" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="DoctorId" value="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" />
+
+                <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill shadow-sm fw-bold">
+                    <i class="bi bi-geo-alt me-2"></i> Register Clinic Location
+                </button>
+            </form>
+        </div>
+
+        <div class="auth-image-side d-none d-lg-flex position-relative" style="background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);">
+            <div class="text-center p-5 w-100 d-flex flex-column justify-content-center align-items-center">
+                <div class="bg-primary bg-opacity-10 rounded-circle p-4 mb-4 shadow-sm animate-float">
+                    <i class="bi bi-building fs-1 text-primary"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-3">Expand Your Reach</h4>
+                <p class="text-muted small px-3 mb-5">Adding multiple clinics helps patients find the nearest location to them effortlessly.</p>
+                
+                <div class="p-4 bg-white rounded-4 shadow-sm border border-primary border-opacity-10 text-start w-100" style="max-width: 320px;">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-success bg-opacity-10 p-2 rounded-3 me-3">
+                            <i class="bi bi-map text-success fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">Location Tracking</h6>
+                            <small class="text-muted">Easily accessible by patients</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-2 rounded-3 me-3">
+                            <i class="bi bi-clock text-primary fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">Working Hours</h6>
+                            <small class="text-muted">Separate timings per clinic</small>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="CloseTime" class="form-control" />
-                <label asp-for="CloseTime" class="control-label"></label>
-                <span asp-validation-for="CloseTime" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="City" class="form-control" />
-                <label asp-for="City" class="control-label"></label>
-                <span asp-validation-for="City" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="BuildingNum" class="form-control" />
-                <label asp-for="BuildingNum" class="control-label"></label>
-                <span asp-validation-for="BuildingNum" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="StreetName" class="form-control" />
-                <label asp-for="StreetName" class="control-label"></label>
-                <span asp-validation-for="StreetName" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="Government" class="form-control" />
-                <label asp-for="Government" class="control-label"></label>
-                <span asp-validation-for="Government" class="text-danger"></span>
-            </div>
-            <div class="mb-3 form-floating">
-                <input asp-for="Floor" class="form-control" />
-                <label asp-for="Floor" class="control-label"></label>
-                <span asp-validation-for="Floor" class="text-danger"></span>
-            </div>
-            <input type="hidden" asp-for="DoctorId" value="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" />
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
 </div>
 
 @section Scripts {

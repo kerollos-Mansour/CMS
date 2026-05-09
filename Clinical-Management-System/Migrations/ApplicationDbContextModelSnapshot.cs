@@ -131,6 +131,9 @@ namespace Clinical_Management_System.Migrations
                     b.Property<TimeSpan>("CloseTime")
                         .HasColumnType("time");
 
+                    b.Property<decimal>("ConsultationFee")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("DoctorId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -556,9 +559,6 @@ namespace Clinical_Management_System.Migrations
             modelBuilder.Entity("Clinical_Management_System.Models.DB_Entities.Doctor", b =>
                 {
                     b.HasBaseType("Clinical_Management_System.Models.ApplicationUser");
-
-                    b.Property<decimal>("ConsultationFee")
-                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("SpecializationId")
                         .HasColumnType("int");
