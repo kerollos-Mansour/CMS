@@ -55,9 +55,12 @@ namespace Clinical_Management_System.Controllers
 		// GET: Medicines/Create
 		public IActionResult Create(int? prescriptionId)
 		{
+			var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+			
 			var prescriptions = _context.Prescriptions
 				.Include(p => p.Appointment)
 				.ThenInclude(a => a.Patient)
+				.Where(p => p.Appointment.DoctorId == userId)
 				.Select(p => new
 				{
 					p.PrescriptionId,
@@ -66,10 +69,22 @@ namespace Clinical_Management_System.Controllers
 				.ToList();
 
 			ViewData["PrescriptionId"] = new SelectList(prescriptions, "PrescriptionId", "DisplayName", prescriptionId);
+			
 			if (prescriptionId.HasValue)
 			{
 				ViewBag.IsDirectAdd = true;
 				ViewBag.SelectedPrescriptionId = prescriptionId.Value;
+				
+				// Optional: if prescriptionId is provided, we can find the patient name to show in the UI
+				var prescription = _context.Prescriptions
+					.Include(p => p.Appointment)
+					.ThenInclude(a => a.Patient)
+					.FirstOrDefault(p => p.PrescriptionId == prescriptionId.Value);
+				
+				if (prescription != null)
+				{
+					ViewBag.PatientName = $"{prescription.Appointment.Patient.FirstName} {prescription.Appointment.Patient.LastName}";
+				}
 			}
 			return View();
 		}
